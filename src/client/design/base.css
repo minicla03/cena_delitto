@@ -27,6 +27,7 @@ p,
 ul,
 ol,
 fieldset {
+  min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
@@ -47,6 +48,11 @@ select {
 
 button {
   cursor: pointer;
+}
+
+/* Vince su ogni `display` dei componenti: ciò che è nascosto resta nascosto. */
+[hidden] {
+  display: none !important;
 }
 
 :focus-visible {

@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
+import type { Story } from '../../../shared/story'
+import { storyFile } from '../../../shared/story-file'
 import type { AdminView } from '../../../shared/views'
 import { Button } from '../../components/atoms/Button/Button'
 import { ConnectionBanner } from '../../components/molecules/ConnectionBanner/ConnectionBanner'
@@ -10,9 +12,11 @@ import { RoomSettings } from '../../components/organisms/RoomSettings/RoomSettin
 import { RoomShare } from '../../components/organisms/RoomShare/RoomShare'
 import { RosterTable } from '../../components/organisms/RosterTable/RosterTable'
 import { StoryEditor } from '../../components/organisms/StoryEditor/StoryEditor'
+import { StoryTransfer } from '../../components/organisms/StoryTransfer/StoryTransfer'
 import { AdminTemplate } from '../../components/templates/AdminTemplate/AdminTemplate'
 import { MessageTemplate } from '../../components/templates/MessageTemplate/MessageTemplate'
 import { useRoom, type RoomState } from '../../hooks/useRoom'
+import { downloadJson, fileNameOf } from '../../services/download'
 import { clearSession } from '../../services/session'
 import { Direction } from './Direction'
 import css from './AdminPage.module.css'
@@ -53,6 +57,7 @@ type Tab = 'direction' | 'players' | 'story' | 'room'
 function Desk({ room: { send, clockOffset }, view }: { room: RoomState<AdminView>; view: AdminView }) {
   const [tab, setTab] = useState<Tab>(view.phase === 'preparation' && view.story.characters.length === 0 ? 'story' : 'direction')
   const deleteRoom = useCallback(() => send({ type: 'room.delete' }), [send])
+  const importStory = useCallback((story: Story) => send({ type: 'story.import', story }), [send])
   const requester = view.players.find((player) => player.id === view.requestedBy)
 
   const select = (next: Tab) => {
@@ -80,11 +85,16 @@ function Desk({ room: { send, clockOffset }, view }: { room: RoomState<AdminView
       {tab === 'direction' && <Direction view={view} clockOffset={clockOffset} onCommand={send} />}
       {tab === 'players' && <RosterTable players={view.players} characters={view.story.characters} onCommand={send} />}
       {/* Resta montata anche nascosta: un testo non ancora salvato non deve sparire cambiando sezione. */}
-      <div hidden={tab !== 'story'}>
+      <div hidden={tab !== 'story'} className={css.sections}>
         {view.phase === 'concluded' && <p>La serata è conclusa: la storia non si può più modificare.</p>}
         <fieldset disabled={view.phase === 'concluded'}>
           <StoryEditor story={view.story} onCommand={send} />
         </fieldset>
+        <StoryTransfer
+          canImport={view.phase === 'preparation'}
+          onExport={() => downloadJson(fileNameOf(view.story.title), storyFile(view.story))}
+          onImport={importStory}
+        />
       </div>
       {tab === 'room' && (
         <div className={css.sections}>

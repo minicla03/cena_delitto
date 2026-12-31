@@ -12,6 +12,8 @@ Web app per giocare una cena con delitto. Chi organizza prepara la storia e diri
 6. **Votazioni.** Un giocatore può chiederne una in qualunque momento e tu decidi se avviarla. Il più votato si difende a tempo, poi il gioco continua: nessuno viene eliminato.
 7. **Finale.** Avvia l'accusa finale, aspetta le risposte e rivela la soluzione a tutti.
 
+In fondo alla sezione Storia puoi scaricare una copia della storia e caricarla in un'altra stanza. Fallo prima della serata: una stanza ferma da 90 giorni viene cancellata.
+
 Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu rientri nella regia da qualunque dispositivo con la password.
 
 ## Avvio in locale

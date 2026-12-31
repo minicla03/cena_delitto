@@ -17,6 +17,7 @@ const ADMIN_COMMANDS: Command[] = [
   { type: 'act.move', id: 'a1', toIndex: 0 },
   { type: 'clue.save', clue: clue! },
   { type: 'clue.remove', id: 'c1' },
+  { type: 'story.import', story: base.story },
   { type: 'player.assign', playerId: 'anna', characterId: null },
   { type: 'player.remove', playerId: 'anna' },
   { type: 'cast.distribute' },

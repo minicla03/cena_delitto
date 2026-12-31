@@ -1,0 +1,10 @@
+.button {
+  composes: button outline from '../Button/Button.module.css';
+  position: relative;
+  cursor: pointer;
+}
+
+.button:focus-within {
+  outline: 3px solid var(--flame);
+  outline-offset: 2px;
+}

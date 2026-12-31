@@ -13,6 +13,7 @@ const storyCommands = [
   z.object({ type: z.literal('act.move'), id, toIndex: z.int().min(0) }),
   z.object({ type: z.literal('clue.save'), clue: clueSchema }),
   z.object({ type: z.literal('clue.remove'), id }),
+  z.object({ type: z.literal('story.import'), story: storySchema }),
 ] as const
 
 const rosterCommands = [

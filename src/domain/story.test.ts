@@ -77,6 +77,27 @@ describe('modifica della storia', () => {
   })
 })
 
+describe('importazione della storia', () => {
+  const story = { ...makeRoom().story, title: 'altra storia' }
+
+  it('sostituisce la storia e azzera assegnazioni e distribuzione', () => {
+    const room = must(editStory(makeRoom({ distributed: true }), { type: 'story.import', story }))
+    expect(room.story).toEqual(story)
+    expect(room.players.map((p) => p.characterId)).toEqual([null, null, null])
+    expect(room.distributed).toBe(false)
+  })
+
+  it('è possibile solo in preparazione', () => {
+    for (const room of [running(), makeRoom({ phase: 'concluded' })])
+      expect(errorOf(editStory(room, { type: 'story.import', story }))).toBe('wrong_phase')
+  })
+
+  it('rispetta il limite di 500 KB', () => {
+    const acts = Array.from({ length: 60 }, (_, i) => ({ id: `g${i}`, title: '', text: 'a'.repeat(10_000) }))
+    expect(errorOf(editStory(makeRoom(), { type: 'story.import', story: { ...story, acts } }))).toBe('too_large')
+  })
+})
+
 describe('commandSchema', () => {
   const save = (name: string) => ({
     type: 'character.save',

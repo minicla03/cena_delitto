@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
-import { applyCommand, expire, nextDeadline } from '../domain/apply'
+import { abandonedAt, applyCommand, expire, nextDeadline } from '../domain/apply'
 import { createRoom, type Actor, type Ctx, type Room } from '../domain/room'
 import { addPlayer } from '../domain/roster'
 import { adminView, playerView } from '../domain/views'
@@ -29,7 +29,9 @@ export class RoomObject extends DurableObject<Env> {
     const token = newToken()
     const hash = await hashToken(token)
     if (this.rooms.exists()) return null
-    this.rooms.create(createRoom(code, hash, Date.now()))
+    const room = createRoom(code, hash, Date.now())
+    this.rooms.create(room)
+    this.schedule(room)
     return token
   }
 
@@ -46,7 +48,7 @@ export class RoomObject extends DurableObject<Env> {
     const rejoinCode = newRejoinCode(new Set(room.players.map((player) => player.rejoinCode)))
     const result = addPlayer(room, { id: crypto.randomUUID(), name, rejoinCode, tokenHash })
     if (!result.ok) return result
-    this.commit(result.room)
+    this.commit({ ...result.room, updatedAt: Date.now() })
     return { ok: true, token, rejoinCode }
   }
 
@@ -102,8 +104,9 @@ export class RoomObject extends DurableObject<Env> {
     this.webSocketClose(socket)
   }
 
-  override alarm(): void {
+  override async alarm(): Promise<void> {
     const room = this.advance()
+    if (room && Date.now() >= abandonedAt(room)) return this.delete()
     if (room) this.schedule(room)
   }
 
@@ -128,9 +131,7 @@ export class RoomObject extends DurableObject<Env> {
 
     if (command.type === 'room.delete') {
       if (actor.role !== 'admin') return send(socket, { type: 'reject', id, error: 'not_allowed' })
-      await this.rooms.clear()
-      for (const other of this.ctx.getWebSockets()) other.close(CLOSE.deleted)
-      return
+      return this.delete()
     }
 
     const result = applyCommand(room, actor, command, clock())
@@ -169,8 +170,13 @@ export class RoomObject extends DurableObject<Env> {
   }
 
   private schedule(room: Room): void {
-    const deadline = nextDeadline(room)
-    this.ctx.waitUntil(deadline === null ? this.ctx.storage.deleteAlarm() : this.ctx.storage.setAlarm(deadline))
+    const next = Math.min(nextDeadline(room) ?? Infinity, abandonedAt(room))
+    this.ctx.waitUntil(this.ctx.storage.setAlarm(next))
+  }
+
+  private async delete(): Promise<void> {
+    await this.rooms.clear()
+    for (const socket of this.ctx.getWebSockets()) socket.close(CLOSE.deleted)
   }
 
   private sendView(socket: WebSocket, room: Room, actor: Actor, online = this.online()): void {

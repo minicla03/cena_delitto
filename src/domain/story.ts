@@ -26,6 +26,8 @@ export function editStory(room: Room, command: StoryCommand): Result {
       return withStory(room, { clues: upsert(room.story.clues, command.clue) })
     case 'clue.remove':
       return removeClue(room, command.id)
+    case 'story.import':
+      return importStory(room, command.story)
   }
 }
 
@@ -33,6 +35,13 @@ function withStory(room: Room, changes: Partial<Story>): Result {
   const story = { ...room.story, ...changes }
   const bytes = new TextEncoder().encode(JSON.stringify(story)).length
   return bytes > LIMITS.storyBytes ? fail('too_large') : ok({ ...room, story })
+}
+
+/** I personaggi cambiano: assegnazioni e buste già distribuite non valgono più. */
+function importStory(room: Room, story: Story): Result {
+  if (room.phase !== 'preparation') return fail('wrong_phase')
+  const players = room.players.map((player) => ({ ...player, characterId: null }))
+  return withStory({ ...room, players, distributed: false }, story)
 }
 
 function upsert<T extends { id: string }>(items: T[], item: T): T[] {

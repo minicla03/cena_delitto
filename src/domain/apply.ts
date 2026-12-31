@@ -20,6 +20,13 @@ export function expire(room: Room, ctx: Ctx): Room {
   return expireAccusation(expireVote(room, ctx), ctx.now)
 }
 
+/** Una stanza dimenticata non resta sul server per sempre. */
+const ROOM_LIFETIME_MS = 90 * 24 * 60 * 60 * 1000
+
+export function abandonedAt(room: Room): number {
+  return room.updatedAt + ROOM_LIFETIME_MS
+}
+
 export function nextDeadline(room: Room): number | null {
   return room.activity && 'endsAt' in room.activity ? room.activity.endsAt : null
 }
@@ -40,6 +47,7 @@ function dispatch(room: Room, actor: Actor, command: Command, ctx: Ctx): Result 
     case 'act.move':
     case 'clue.save':
     case 'clue.remove':
+    case 'story.import':
       return editStory(room, command)
 
     case 'player.assign':

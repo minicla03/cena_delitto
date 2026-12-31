@@ -134,6 +134,46 @@ describe('appunti', () => {
   })
 })
 
+describe('pulizia', () => {
+  const DAY = 24 * 60 * 60 * 1000
+
+  /** Finge che l'ultima modifica risalga a un certo numero di giorni fa. */
+  const age = (code: string, days: number) =>
+    runInDurableObject(stubOf(code), (_, state) => {
+      state.storage.sql.exec("UPDATE room SET json = json_set(json, '$.updatedAt', ?)", Date.now() - days * DAY)
+    })
+  const alarmOf = (code: string) => runInDurableObject(stubOf(code), (_, state) => state.storage.getAlarm())
+  const statusOf = async (code: string) => (await call('GET', `/rooms/${code}`)).status
+
+  it('una stanza ferma da 90 giorni si cancella, una da 89 no', async () => {
+    const [old, recent] = [await newRoom(), await newRoom()]
+    await age(old.code, 90)
+    await age(recent.code, 89)
+    expect(await runDurableObjectAlarm(stubOf(old.code))).toBe(true)
+    expect(await runDurableObjectAlarm(stubOf(recent.code))).toBe(true)
+    expect(await statusOf(old.code)).toBe(404)
+    expect(await alarmOf(old.code)).toBeNull()
+    expect(await statusOf(recent.code)).toBe(200)
+    const inOneDay = (await alarmOf(recent.code))! - Date.now()
+    expect(Math.abs(inOneDay - DAY)).toBeLessThan(10_000)
+  })
+
+  it('l’ingresso di un giocatore conta come attività', async () => {
+    const { code } = await newRoom()
+    await age(code, 89)
+    await join(code, 'Anna')
+    expect((await alarmOf(code))! - Date.now()).toBeGreaterThan(89 * DAY)
+  })
+
+  it('un alarm di gioco non cancella la stanza', async () => {
+    const { code, admin } = await table()
+    await admin.command({ type: 'vote.start' })
+    expect((await alarmOf(code))! - Date.now()).toBeLessThanOrEqual(60_000)
+    expect(await runDurableObjectAlarm(stubOf(code))).toBe(true)
+    expect(await statusOf(code)).toBe(200)
+  })
+})
+
 describe('eliminazione della stanza', () => {
   it('solo l’admin la elimina, e tutti vengono scollegati', async () => {
     const { code, admin, anna } = await table()
