@@ -151,8 +151,33 @@ describe('RoomConnection', () => {
     expect(last().sent).toHaveLength(1)
     last().receive(VIEW)
     expect(last().sent.slice(1).map((s) => JSON.parse(s) as unknown)).toEqual([
-      { type: 'note', characterId: 'cuoca', text: 'due' },
+      { type: 'note', id: expect.any(String), characterId: 'cuoca', text: 'due' },
     ])
+  })
+
+  it('un appunto non confermato riparte al ritorno, uno confermato no', () => {
+    const { connection } = connect()
+    last().open()
+    last().receive(VIEW)
+    connection.sendNote('conte', 'arrivato')
+    last().receive({ type: 'ack', id: (JSON.parse(last().sent.at(-1)!) as { id: string }).id })
+    connection.sendNote('cuoca', 'perso')
+    last().close(1006)
+    vi.advanceTimersByTime(1000)
+    last().open()
+    last().receive(VIEW)
+    expect(last().sent.slice(1).map((s) => (JSON.parse(s) as { text: string }).text)).toEqual(['perso'])
+  })
+
+  it('un comando senza risposta entro 5 secondi fallisce, anche se se ne inviano altri', async () => {
+    const { connection } = connect()
+    last().open()
+    last().receive(VIEW)
+    const vote = expect(connection.send({ type: 'vote.cast', characterId: 'cuoca' })).rejects.toMatchObject({ code: 'offline' })
+    vi.advanceTimersByTime(4000)
+    connection.sendNote('cuoca', 'testo')
+    vi.advanceTimersByTime(1000)
+    await vote
   })
 
   it('riprova se il collegamento non risponde entro 10 secondi', () => {

@@ -22,6 +22,9 @@ interface Props {
  * Sceglie cosa copre lo schermo. È una funzione e non un componente, perché chi la usa
  * deve sapere se non c'è nulla. Il risultato di un voto precede la difesa, finché il
  * tempo della difesa non parte.
+ *
+ * Voto e accusa hanno una chiave che cambia a ogni nuovo giro e a ogni cambio di personaggio:
+ * un telefono rimasto fermo non deve mostrare una scelta che al server non risulta.
  */
 export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
   const { activity, characters } = view
@@ -29,14 +32,14 @@ export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVot
 
   if (activity?.kind === 'vote')
     return (
-      <OverlayTemplate key="vote" label="Votazione" tone="wax">
+      <OverlayTemplate key={`vote-${activity.endsAt}-${myCharacterId}`} label="Votazione" tone="wax">
         <VoteOverlay {...{ activity, characters, myCharacterId, clockOffset, onVote }} />
       </OverlayTemplate>
     )
 
   if (activity?.kind === 'accusation')
     return (
-      <OverlayTemplate key="accusation" label="Accusa finale" tone="wax">
+      <OverlayTemplate key={`accusation-${activity.endsAt}-${myCharacterId}`} label="Accusa finale" tone="wax">
         <AccusationOverlay {...{ activity, characters, myCharacterId, clockOffset }} onSubmit={onAccuse} />
       </OverlayTemplate>
     )

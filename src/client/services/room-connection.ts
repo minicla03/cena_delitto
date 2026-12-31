@@ -20,6 +20,8 @@ const PING_EVERY_MS = 25_000
 const ANSWER_WITHIN_MS = 10_000
 /** Al risveglio del telefono la connessione è spesso morta senza che il browser lo sappia. */
 const ANSWER_ON_WAKE_MS = 3_000
+/** Chi vota deve sapere presto se il voto non è partito. */
+const ANSWER_ON_SEND_MS = 5_000
 const RETRY_SECONDS = [1, 2, 4, 8, 10]
 
 interface Pending {
@@ -35,10 +37,12 @@ export class RoomConnection {
   private retries = 0
   private lastId = 0
   private readonly pending = new Map<string, Pending>()
-  private readonly unsentNotes = new Map<string, string>()
+  /** Personaggio → ultimo appunto non ancora confermato dal server. */
+  private readonly unsavedNotes = new Map<string, { id: string; text: string }>()
   private retryTimer?: ReturnType<typeof setTimeout>
   private pingTimer?: ReturnType<typeof setTimeout>
   private answerTimer?: ReturnType<typeof setTimeout>
+  private answerBy = Infinity
 
   constructor(
     private readonly url: string,
@@ -68,13 +72,17 @@ export class RoomConnection {
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject })
       this.transmit({ type: 'command', id, command })
+      this.expectAnswer(ANSWER_ON_SEND_MS)
     })
   }
 
-  /** Gli appunti sono personali: se manca la rete partono appena torna. */
+  /** Gli appunti sono personali: finché il server non li conferma ripartono a ogni ritorno della rete. */
   sendNote(characterId: string, text: string): void {
-    if (this.online) this.transmit({ type: 'note', characterId, text })
-    else this.unsentNotes.set(characterId, text)
+    const id = String(++this.lastId)
+    this.unsavedNotes.set(characterId, { id, text })
+    if (!this.online) return
+    this.transmit({ type: 'note', id, characterId, text })
+    this.expectAnswer(ANSWER_ON_SEND_MS)
   }
 
   private open(): void {
@@ -94,7 +102,7 @@ export class RoomConnection {
   }
 
   private receive(data: string): void {
-    clearTimeout(this.answerTimer)
+    this.stopWaiting()
     this.schedulePing()
     if (data === 'pong') return
     const message = JSON.parse(data) as ServerMessage
@@ -108,6 +116,7 @@ export class RoomConnection {
         break
       case 'ack':
         this.settle(message.id)?.resolve()
+        this.forgetNote(message.id)
         break
       case 'reject':
         this.settle(message.id)?.reject(new AppError(message.error))
@@ -119,8 +128,7 @@ export class RoomConnection {
     this.online = true
     this.retries = 0
     this.events.onStatus('online')
-    for (const [characterId, text] of this.unsentNotes) this.sendNote(characterId, text)
-    this.unsentNotes.clear()
+    for (const [characterId, { text }] of [...this.unsavedNotes]) this.sendNote(characterId, text)
   }
 
   private lost(code: number): void {
@@ -138,7 +146,9 @@ export class RoomConnection {
   }
 
   private release(): void {
-    for (const timer of [this.retryTimer, this.pingTimer, this.answerTimer]) clearTimeout(timer)
+    clearTimeout(this.retryTimer)
+    clearTimeout(this.pingTimer)
+    this.stopWaiting()
     const { socket } = this
     this.socket = null
     this.online = false
@@ -163,9 +173,22 @@ export class RoomConnection {
     this.expectAnswer(within)
   }
 
+  /** Vale la scadenza più vicina: altri invii non danno altro tempo a una connessione morta. */
   private expectAnswer(within: number): void {
+    const by = Date.now() + within
+    if (by >= this.answerBy) return
     clearTimeout(this.answerTimer)
+    this.answerBy = by
     this.answerTimer = setTimeout(() => this.lost(1006), within)
+  }
+
+  private stopWaiting(): void {
+    clearTimeout(this.answerTimer)
+    this.answerBy = Infinity
+  }
+
+  private forgetNote(id: string): void {
+    for (const [characterId, note] of this.unsavedNotes) if (note.id === id) this.unsavedNotes.delete(characterId)
   }
 
   private settle(id: string): Pending | undefined {

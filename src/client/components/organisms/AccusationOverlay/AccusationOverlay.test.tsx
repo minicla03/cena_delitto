@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AccusationOverlay } from './AccusationOverlay'
 
@@ -32,6 +32,33 @@ describe('AccusationOverlay', () => {
     await vi.advanceTimersByTimeAsync(700)
     expect(onSubmit).toHaveBeenCalledWith({ characterId: 'Cuoca', motive: '', weapon: '', confirmed: false })
     vi.useRealTimers()
+  })
+
+  it('salva anche ciò che si cambia mentre la bozza è in viaggio, e riprova se fallisce', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const answers: { resolve(): void; reject(): void }[] = []
+    const onSubmit = vi.fn(() => new Promise<void>((resolve, reject) => answers.push({ resolve, reject: () => reject(new Error()) })))
+    render(<AccusationOverlay {...props} characters={[...props.characters, character('Medico')]} activity={activity} onSubmit={onSubmit} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Cuoca' }))
+    await vi.advanceTimersByTimeAsync(700)
+    await userEvent.click(screen.getByRole('radio', { name: 'Medico' }))
+    await act(async () => answers[0]!.resolve())
+    await vi.advanceTimersByTimeAsync(700)
+    const medico = { characterId: 'Medico', motive: '', weapon: '', confirmed: false }
+    expect(onSubmit).toHaveBeenLastCalledWith(medico)
+    await act(async () => answers[1]!.reject())
+    await vi.advanceTimersByTimeAsync(700)
+    expect(onSubmit).toHaveBeenCalledTimes(3)
+    expect(onSubmit).toHaveBeenLastCalledWith(medico)
+    vi.useRealTimers()
+  })
+
+  it('non dice confermata se al server non risulta', async () => {
+    render(<AccusationOverlay {...props} activity={activity} onSubmit={() => Promise.resolve()} />)
+    await userEvent.click(screen.getByRole('radio', { name: 'Cuoca' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Conferma' }))
+    expect(screen.queryByText('Accusa confermata')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Conferma' })).toBeEnabled()
   })
 
   it('dopo la conferma mostra l’accusa e permette di cambiarla', async () => {

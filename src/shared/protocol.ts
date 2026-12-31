@@ -98,13 +98,13 @@ export type RoomCommand = z.infer<typeof roomCommandSchema>
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string().max(200) }),
   z.object({ type: z.literal('command'), id, command: z.unknown() }),
-  z.object({ type: z.literal('note'), characterId: id, text: z.string().max(LIMITS.note) }),
+  z.object({ type: z.literal('note'), id, characterId: id, text: z.string().max(LIMITS.note) }),
 ])
 
 export type ClientMessage =
   | { type: 'hello'; token: string }
   | { type: 'command'; id: string; command: RoomCommand }
-  | { type: 'note'; characterId: string; text: string }
+  | { type: 'note'; id: string; characterId: string; text: string }
 
 export type ServerMessage =
   | { type: 'view'; view: PlayerView | AdminView }

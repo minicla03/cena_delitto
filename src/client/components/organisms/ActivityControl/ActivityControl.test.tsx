@@ -45,6 +45,17 @@ describe('ActivityControl', () => {
     expect(onCommand).toHaveBeenLastCalledWith({ type: 'defense.end' })
   })
 
+  it.each([
+    ['Annulla l’accusa finale', activity({ kind: 'accusation' })],
+    ['Rifai l’accusa', activity({ kind: 'awaitingReveal', endsAt: null })],
+  ])('%s chiede conferma, perché butta le accuse scritte', async (label, current) => {
+    const onCommand = setup(current)
+    await click(label)
+    expect(onCommand).not.toHaveBeenCalled()
+    await click('Cancella le accuse')
+    expect(onCommand).toHaveBeenLastCalledWith({ type: 'activity.cancel' })
+  })
+
   it('rivelare la soluzione chiede conferma', async () => {
     const onCommand = setup(activity({ kind: 'awaitingReveal', endsAt: null }))
     await click('Rivela la soluzione')

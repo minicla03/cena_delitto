@@ -77,10 +77,14 @@ export class RoomObject extends DurableObject<Env> {
   // Collegamento in diretta
 
   override async fetch(request: Request): Promise<Response> {
-    if (!this.rooms.exists()) return Response.json({ error: 'not_found' }, { status: 404 })
     if (request.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 })
     const { 0: client, 1: server } = new WebSocketPair()
-    this.ctx.acceptWebSocket(server)
+    if (this.rooms.exists()) this.ctx.acceptWebSocket(server)
+    else {
+      // Il browser non mostra all'app un rifiuto 404: solo il motivo di chiusura le dice di non riprovare.
+      server.accept()
+      server.close(CLOSE.deleted)
+    }
     return new Response(null, { status: 101, webSocket: client })
   }
 
@@ -93,7 +97,10 @@ export class RoomObject extends DurableObject<Env> {
       return
     }
     if (message?.type === 'command') await this.execute(socket, actor, message.id, message.command)
-    if (message?.type === 'note' && actor.role === 'player') this.note(actor.playerId, message.characterId, message.text)
+    if (message?.type === 'note' && actor.role === 'player') {
+      this.note(actor.playerId, message.characterId, message.text)
+      send(socket, { type: 'ack', id: message.id })
+    }
   }
 
   override webSocketClose(socket: WebSocket): void {

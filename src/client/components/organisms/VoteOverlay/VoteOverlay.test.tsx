@@ -21,6 +21,12 @@ describe('VoteOverlay', () => {
     expect(onVote).toHaveBeenCalledExactlyOnceWith('Medico')
   })
 
+  it('dopo l’invio mostra ciò che risulta al server', async () => {
+    render(<VoteOverlay activity={activity} characters={characters} myCharacterId="Conte" clockOffset={-Date.now()} onVote={() => Promise.resolve()} />)
+    await userEvent.click(screen.getByRole('radio', { name: /Medico/ }))
+    expect(screen.getByRole('radio', { name: /Medico/ })).not.toBeChecked()
+  })
+
   it('chi non ha personaggio assiste', () => {
     render(<VoteOverlay activity={activity} characters={characters} myCharacterId={null} clockOffset={-Date.now()} onVote={vi.fn()} />)
     expect(screen.getByText('Stai assistendo a questa votazione')).toBeInTheDocument()

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { ErrorCode } from '../shared/protocol'
+import { networkOf } from './attempts'
 import { newRoomCode, ROOM_CODE } from './credentials'
 
 export { GateObject } from './gate-object'
@@ -75,10 +76,10 @@ async function visitRoom(request: Request, env: Env, code: string, action: strin
       const body = await read(request, rejoinBody)
       if (!body) return failure('invalid')
       const address = addressOf(request)
-      if (!(await gate(env).begin(address))) return failure('too_many_attempts')
+      if (!(await gate(env).beginRejoin(address, code))) return failure('too_many_attempts')
       const token = await room.rejoin(body.rejoinCode)
       if (!token) return failure('bad_credentials')
-      await gate(env).succeed(address)
+      await gate(env).rejoined(address, code)
       return Response.json({ token })
     }
 
@@ -98,7 +99,7 @@ async function visitRoom(request: Request, env: Env, code: string, action: strin
 
 const gate = (env: Env) => env.GATE.get(env.GATE.idFromName('gate'))
 const roomOf = (env: Env, code: string) => env.ROOM.get(env.ROOM.idFromName(code))
-const addressOf = (request: Request) => request.headers.get('cf-connecting-ip') ?? 'sconosciuto'
+const addressOf = (request: Request) => networkOf(request.headers.get('cf-connecting-ip') ?? 'sconosciuto')
 const failure = (error: ErrorCode) => Response.json({ error }, { status: STATUS[error] })
 
 async function read<T>(request: Request, schema: z.ZodType<T>): Promise<T | null> {

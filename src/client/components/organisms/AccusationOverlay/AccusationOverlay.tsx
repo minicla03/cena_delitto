@@ -27,39 +27,44 @@ export function AccusationOverlay({ activity, characters, myCharacterId, clockOf
     motive: mine?.motive ?? '',
     weapon: mine?.weapon ?? '',
   })
-  const [unsaved, setUnsaved] = useState(false)
+  /** La bozza che il server non ha ancora. */
+  const [unsaved, setUnsaved] = useState<typeof form | null>(null)
   const [editing, setEditing] = useState(!mine?.confirmed)
   const { run, busy, error } = useSubmit(onSubmit)
   const { characterId, motive, weapon } = form
 
   // La bozza parte da sola: se il tempo scade prima della conferma, l'accusa vale lo stesso.
   useEffect(() => {
-    if (!unsaved || characterId === null) return
+    if (!unsaved || unsaved.characterId === null) return
+    const draft = { ...unsaved, characterId: unsaved.characterId, confirmed: false }
+    // Ciò che è cambiato durante l'invio resta da salvare. Se l'invio fallisce si riprova.
+    const settle = (next: typeof unsaved | null) => setUnsaved((current) => (current === unsaved ? next : current))
     const timer = setTimeout(() => {
-      onSubmit({ characterId, motive, weapon, confirmed: false }).then(
-        () => setUnsaved(false),
-        () => undefined,
+      onSubmit(draft).then(
+        () => settle(null),
+        () => settle({ ...unsaved }),
       )
     }, SAVE_AFTER_MS)
     return () => clearTimeout(timer)
-  }, [unsaved, characterId, motive, weapon, onSubmit])
+  }, [unsaved, onSubmit])
 
   const change = (changes: Partial<typeof form>) => {
-    setForm({ ...form, ...changes })
-    setUnsaved(true)
+    const next = { ...form, ...changes }
+    setForm(next)
+    setUnsaved(next)
   }
 
   const confirm = (event: FormEvent) => {
     event.preventDefault()
     if (characterId === null) return
-    setUnsaved(false)
+    setUnsaved(null)
     setEditing(false)
     void run({ characterId, motive, weapon, confirmed: true })
   }
 
   const reopen = () => {
     setEditing(true)
-    setUnsaved(true)
+    setUnsaved(form)
   }
 
   const header = (
@@ -78,7 +83,7 @@ export function AccusationOverlay({ activity, characters, myCharacterId, clockOf
 
   const accused = characters.find((character) => character.id === characterId)?.name
 
-  if (!editing && !error)
+  if (!editing && (busy || mine?.confirmed))
     return (
       <div className={stack.stack}>
         {header}

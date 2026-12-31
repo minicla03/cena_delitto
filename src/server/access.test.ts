@@ -80,6 +80,23 @@ describe('ingresso dei giocatori', () => {
   })
 })
 
+describe('codici di rientro tirati a indovinare', () => {
+  const guess = (code: string, ip: string) => call('POST', `/rooms/${code}/rejoin`, { rejoinCode: 'errato' }, ip)
+
+  it('cambiare indirizzo nella stessa rete IPv6 non aggira il limite', async () => {
+    const { code } = await newRoom()
+    for (let i = 1; i <= 20; i++) expect((await guess(code, `2001:db8:0:7::${i}`)).status).toBe(401)
+    expect((await guess(code, '2001:db8:0:7::ff')).status).toBe(429)
+  })
+
+  it('una stanza si protegge anche da molti indirizzi, senza bloccare le altre', async () => {
+    const [target, other] = [await newRoom(), await newRoom()]
+    for (let i = 1; i <= 60; i++) expect((await guess(target.code, `198.51.100.${i}`)).status).toBe(401)
+    expect((await guess(target.code, '198.51.100.99')).status).toBe(429)
+    expect((await guess(other.code, '198.51.100.99')).status).toBe(401)
+  })
+})
+
 describe('rientro dell’admin', () => {
   it('richiede la password organizzatore', async () => {
     const { code, token } = await newRoom()

@@ -45,9 +45,11 @@ describe('collegamento', () => {
     expect(phone.received).toEqual([])
   })
 
-  it('una stanza inesistente non accetta collegamenti', async () => {
-    const res = await call('GET', '/rooms/ZZZZZ2/ws')
-    expect(res.status).toBe(404)
+  it('una stanza che non c’è più lo dice a chi si ricollega', async () => {
+    const phone = await Phone.open('ZZZZZ2')
+    await phone.until(() => phone.closed)
+    expect(phone.closed).toBe(4410)
+    expect((await call('GET', '/rooms/ZZZZZ2')).status).toBe(404)
   })
 
   it('chi è collegato si aggiorna alla disconnessione', async () => {
@@ -113,7 +115,7 @@ describe('gioco in diretta', () => {
 describe('appunti', () => {
   it('si ritrovano da un altro telefono e l’admin non li riceve', async () => {
     const { code, admin, anna, bruno, joined } = await table()
-    anna.send({ type: 'note', characterId: 'cuoca', text: 'mente sul vino' })
+    anna.send({ type: 'note', id: 'n', characterId: 'cuoca', text: 'mente sul vino' })
     await anna.command({ type: 'vote.request' })
     const res = await call('POST', `/rooms/${code}/rejoin`, { rejoinCode: joined.anna.rejoinCode })
     const { token } = (await res.json()) as { token: string }
@@ -123,10 +125,16 @@ describe('appunti', () => {
     for (const other of [admin, bruno]) expect(JSON.stringify(other.received)).not.toContain('mente sul vino')
   })
 
+  it('ogni appunto salvato è confermato', async () => {
+    const { anna } = await table()
+    anna.send({ type: 'note', id: 'nota-1', characterId: 'cuoca', text: 'mente' })
+    await anna.until(() => anna.received.some((m) => m.type === 'ack' && m.id === 'nota-1'))
+  })
+
   it('un appunto troppo lungo è ignorato senza perdere il precedente', async () => {
     const { code, anna, joined } = await table()
-    anna.send({ type: 'note', characterId: 'cuoca', text: 'breve' })
-    anna.send({ type: 'note', characterId: 'cuoca', text: 'x'.repeat(2001) })
+    anna.send({ type: 'note', id: 'n', characterId: 'cuoca', text: 'breve' })
+    anna.send({ type: 'note', id: 'n', characterId: 'cuoca', text: 'x'.repeat(2001) })
     await anna.command({ type: 'vote.request' })
     const second = await Phone.connect(code, joined.anna.token)
     await second.until(() => second.notes)

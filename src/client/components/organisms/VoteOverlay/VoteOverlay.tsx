@@ -16,7 +16,7 @@ interface Props {
 }
 
 export function VoteOverlay({ activity, characters, myCharacterId, clockOffset, onVote }: Props) {
-  // La scelta si vede subito; se non arriva al server si torna a quella registrata.
+  // La scelta si vede subito; appena il server risponde fa fede quella registrata.
   const [picked, setPicked] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -26,9 +26,10 @@ export function VoteOverlay({ activity, characters, myCharacterId, clockOffset, 
     try {
       await onVote(characterId)
     } catch (reason) {
-      setPicked(null)
       setError(errorMessage(reason))
     }
+    // Nel frattempo si può aver scelto altro: quella scelta aspetta la propria risposta.
+    setPicked((current) => (current === characterId ? null : current))
   }
 
   return (

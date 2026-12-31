@@ -20,7 +20,8 @@ export default defineConfig({
             miniflare: { bindings: { ORGANIZER_PASSWORD: 'prova-segreta' } },
           }),
         ],
-        test: { name: 'worker', globals: true, include: ['src/server/**/*.test.ts'] },
+        // La prima richiesta avvia il server: su un computer occupato può richiedere più di 5 secondi.
+        test: { name: 'worker', globals: true, include: ['src/server/**/*.test.ts'], testTimeout: 15_000 },
       },
       {
         plugins: [react()],

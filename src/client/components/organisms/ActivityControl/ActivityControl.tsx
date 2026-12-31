@@ -18,7 +18,7 @@ interface Props {
   onCommand(command: Command): Promise<void>
 }
 
-type Question = 'accusation.start' | 'accusation.reveal'
+type Question = 'accusation.start' | 'accusation.reveal' | 'activity.cancel'
 
 /** Votazioni, difese e accusa finale: mostra solo ciò che si può fare adesso. */
 export function ActivityControl({ activity, characterName, clockOffset, onCommand }: Props) {
@@ -66,7 +66,7 @@ export function ActivityControl({ activity, characterName, clockOffset, onComman
         <>
           <Heading size="small">Accusa finale in corso</Heading>
           <p>{`Hanno confermato ${activity.done} su ${activity.total}`}</p>
-          {action('Annulla l’accusa finale', 'activity.cancel', 'onWaxOutline')}
+          <Button look="onWaxOutline" disabled={busy} onClick={() => setQuestion('activity.cancel')}>Annulla l’accusa finale</Button>
         </>
       )}
 
@@ -76,7 +76,7 @@ export function ActivityControl({ activity, characterName, clockOffset, onComman
           <p>I giocatori aspettano la verità. Prenditi il tuo momento.</p>
           <div className={stack.bar}>
             <Button look="onWax" disabled={busy} onClick={() => setQuestion('accusation.reveal')}>Rivela la soluzione</Button>
-            {action('Rifai l’accusa', 'activity.cancel', 'onWaxOutline')}
+            <Button look="onWaxOutline" disabled={busy} onClick={() => setQuestion('activity.cancel')}>Rifai l’accusa</Button>
           </div>
         </>
       )}
@@ -88,6 +88,11 @@ export function ActivityControl({ activity, characterName, clockOffset, onComman
       {question === 'accusation.start' && (
         <ConfirmDialog title="Avviare l’accusa finale?" confirmLabel="Avvia" onConfirm={() => answer(question)} onCancel={() => setQuestion(null)}>
           <p>Ognuno indicherà il colpevole. Dopo potrai rivelare la soluzione.</p>
+        </ConfirmDialog>
+      )}
+      {question === 'activity.cancel' && (
+        <ConfirmDialog title="Cancellare le accuse?" confirmLabel="Cancella le accuse" onConfirm={() => answer(question)} onCancel={() => setQuestion(null)}>
+          <p>Ciò che i giocatori hanno scritto finora andrà perso. Potrai avviare di nuovo l’accusa finale.</p>
         </ConfirmDialog>
       )}
       {question === 'accusation.reveal' && (
