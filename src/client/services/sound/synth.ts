@@ -1,4 +1,4 @@
-export type Sound = 'opening' | 'thunder' | 'seal' | 'clue' | 'tick'
+export type Sound = 'opening' | 'thunder' | 'seal' | 'clue' | 'tick' | 'curtain' | 'knocks'
 
 /** Suoni costruiti al momento: niente file da scaricare. Restituisce come zittirli. */
 export function synthesize(context: BaseAudioContext, sound: Sound): () => void {
@@ -55,6 +55,21 @@ const RECIPES: Record<Sound, Recipe> = {
       { ratio: 5.4, peak: 0.05, lasts: 0.4 },
     ]
     for (const { ratio, peak, lasts } of partials) tone(context, output, { at, lasts, peak, from: 392 * ratio, to: 392 * ratio })
+  },
+
+  /** Velluto che scorre sugli anelli. */
+  curtain(context, output, at) {
+    noise(context, output, { at, lasts: 0.95, peak: 1, rise: 0.4, filter: 'bandpass', from: 500, to: 1500 })
+    noise(context, output, { at, lasts: 0.9, peak: 0.25, rise: 0.5, filter: 'highpass', from: 4500, to: 6500 })
+  },
+
+  /** I tre colpi di bastone che a teatro annunciano l'inizio. */
+  knocks(context, output, at) {
+    for (const delay of [0.2, 0.7, 1.2]) {
+      noise(context, output, { at: at + delay, lasts: 0.07, peak: 0.6, filter: 'bandpass', from: 900, to: 350 })
+      tone(context, output, { at: at + delay, lasts: 0.4, peak: 0.8, from: 150, to: 62 })
+      tone(context, output, { at: at + delay, lasts: 0.16, peak: 0.3, from: 420, to: 260 })
+    }
   },
 
   tick(context, output, at) {

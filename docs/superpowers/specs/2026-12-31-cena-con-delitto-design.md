@@ -112,7 +112,7 @@ L'accusa finale non prevede difesa. L'admin può annullarla e rifarla prima dell
 
 **Giocatore**, barra in basso con quattro sezioni:
 
-- **Storia:** introduzione, atto corrente e atti passati.
+- **Storia:** introduzione, atto corrente e atti passati. Quando comincia un atto un sipario copre lo schermo, ne annuncia il titolo e si riapre qui; tornare a un atto precedente non lo ripete.
 - **Personaggio:** la propria scheda privata, coperta finché non si tocca "Mostra", per proteggerla dagli sguardi dei vicini **[proposta]**.
 - **Indizi:** quelli ricevuti, con i nuovi in evidenza. Gli indizi privati sono distinti da quelli comuni.
 - **Taccuino:** una pagina libera per le ipotesi e l'elenco dei personaggi con descrizione pubblica, interprete, appunti privati e un segno (innocente, in dubbio, colpevole) che ricompare accanto ai nomi nel voto e nell'accusa finale. Durante l'accusa gli appunti si possono rileggere. Gli appunti si ritrovano anche cambiando telefono e l'admin non li vede.

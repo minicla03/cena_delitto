@@ -71,8 +71,10 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
   }
 
   const clueIds = useMemo(() => view.clues.map((clue) => clue.id), [view.clues])
+  const actIds = useMemo(() => view.acts.map((act) => act.id), [view.acts])
   const voteIds = useMemo(() => view.pastVotes.map((vote) => vote.id), [view.pastVotes])
   const clues = useSeen(`cena:indizi:${view.code}`, clueIds)
+  const acts = useSeen(`cena:atti:${view.code}`, actIds)
   const votes = useSeen(`cena:voti:${view.code}`, voteIds)
 
   const sound = useSounds()
@@ -90,6 +92,7 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
   const submitAccusation = useCallback((accusation: Accusation) => send({ type: 'accusation.submit', ...accusation }), [send])
 
   const names = Object.fromEntries(view.characters.map((character) => [character.id, character.name]))
+  const currentAct = view.acts.at(-1)
   const lastVote = view.pastVotes.at(-1)
 
   return (
@@ -119,6 +122,10 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
         notes: room.notes ?? {},
         unseenVote: lastVote && votes.unseen.has(lastVote.id) ? lastVote : null,
         onVoteSeen: votes.markSeen,
+        newAct: view.phase === 'running' && currentAct && acts.unseen.has(currentAct.id) ? currentAct : null,
+        onActClosed: () => select('story'),
+        onActSeen: acts.markSeen,
+        onCue: sound.play,
         onVote: castVote,
         onAccuse: submitAccusation,
       })}

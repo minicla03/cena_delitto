@@ -16,7 +16,18 @@ test('una serata intera, dalla stanza alla rivelazione', async ({ browser }) => 
   await expect(anna.page.getByText('Il regista non ti ha ancora assegnato')).toBeVisible()
   await start(admin)
 
+  await test.step('il sipario apre il primo atto e porta tutti alla storia', async () => {
+    for (const { page } of [anna, bruno, carla])
+      await expect(page.getByRole('dialog', { name: 'Comincia un nuovo atto' })).toContainText('Il brindisi')
+    for (const { page } of [anna, bruno, carla]) await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(anna.page.getByText('testo Il brindisi')).toBeVisible()
+    await anna.page.reload()
+    await expect(anna.page.getByText('testo Il brindisi')).toBeVisible()
+    await expect(anna.page.getByRole('dialog')).toHaveCount(0, { timeout: 1 })
+  })
+
   await test.step('ognuno apre la propria busta', async () => {
+    await section(anna.page, 'Personaggio')
     await anna.page.getByRole('button', { name: 'Rompi il sigillo' }).click()
     await expect(anna.page.getByText(SECRETS.Contessa)).toBeVisible()
   })

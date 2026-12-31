@@ -1,8 +1,9 @@
 import type { Notebook } from '../../../shared/notebook'
 import type { VoteResult } from '../../../shared/protocol'
-import type { Accusation } from '../../../shared/story'
+import type { Accusation, Act } from '../../../shared/story'
 import type { PlayerView } from '../../../shared/views'
 import { AccusationOverlay } from '../../components/organisms/AccusationOverlay/AccusationOverlay'
+import { ActCurtain } from '../../components/organisms/ActCurtain/ActCurtain'
 import { AwaitingReveal } from '../../components/organisms/AwaitingReveal/AwaitingReveal'
 import { BlackoutOverlay } from '../../components/organisms/BlackoutOverlay/BlackoutOverlay'
 import { DefenseOverlay } from '../../components/organisms/DefenseOverlay/DefenseOverlay'
@@ -17,6 +18,12 @@ interface Props {
   /** L'ultimo risultato, se non è ancora stato visto. */
   unseenVote: VoteResult | null
   onVoteSeen(): void
+  /** L'atto appena cominciato, finché non è stato annunciato. */
+  newAct: Act | null
+  /** Il sipario copre lo schermo. */
+  onActClosed(): void
+  onActSeen(): void
+  onCue(sound: 'curtain' | 'knocks'): void
   onVote(characterId: string): Promise<void>
   onAccuse(accusation: Accusation): Promise<void>
 }
@@ -24,12 +31,13 @@ interface Props {
 /**
  * Sceglie cosa copre lo schermo. È una funzione e non un componente, perché chi la usa
  * deve sapere se non c'è nulla. Il risultato di un voto precede la difesa, finché il
- * tempo della difesa non parte.
+ * tempo della difesa non parte. Il sipario di un nuovo atto aspetta che non ci sia altro.
  *
  * Voto e accusa hanno una chiave che cambia a ogni nuovo giro e a ogni cambio di personaggio:
  * un telefono rimasto fermo non deve mostrare una scelta che al server non risulta.
  */
-export function PlayerOverlay({ view, clockOffset, notes, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
+export function PlayerOverlay(props: Props) {
+  const { view, clockOffset, notes, unseenVote, onVoteSeen, newAct, onActClosed, onActSeen, onCue, onVote, onAccuse } = props
   const { activity, characters } = view
   const myCharacterId = view.me.sheet?.id ?? null
 
@@ -78,6 +86,13 @@ export function PlayerOverlay({ view, clockOffset, notes, unseenVote, onVoteSeen
           duration={activity.duration}
           clockOffset={clockOffset}
         />
+      </OverlayTemplate>
+    )
+
+  if (newAct)
+    return (
+      <OverlayTemplate key={`act-${newAct.id}`} label="Comincia un nuovo atto" tone="stage">
+        <ActCurtain number={view.acts.length} title={newAct.title} onCue={onCue} onClosed={onActClosed} onDone={onActSeen} />
       </OverlayTemplate>
     )
 

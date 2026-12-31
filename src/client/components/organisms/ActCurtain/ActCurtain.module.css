@@ -1,0 +1,96 @@
+.stage {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* Due teli di velluto, con le pieghe e un bordo d'ottone dove si incontrano. */
+.left,
+.right {
+  position: absolute;
+  inset-block: 0;
+  width: 50.5%;
+  background:
+    linear-gradient(rgb(0 0 0 / 0.55), transparent 22%, transparent 65%, rgb(0 0 0 / 0.6)),
+    repeating-linear-gradient(90deg, var(--velvet) 0, var(--velvet-light) 0.75rem, var(--velvet) 1.5rem, #081410 2.25rem, var(--velvet) 2.625rem);
+  box-shadow: 0 0 40px rgb(0 0 0 / 0.8);
+}
+
+.left {
+  left: 0;
+  border-right: 3px solid var(--brass);
+}
+
+.right {
+  right: 0;
+  border-left: 3px solid var(--brass);
+}
+
+.announcement {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, var(--column));
+  padding: 5rem 1.5rem;
+  /* Il lume dietro le parole le stacca dalle pieghe e nasconde la giuntura. */
+  background: radial-gradient(closest-side, #1d2a1c 35%, rgb(29 42 28 / 0.8) 60%, transparent);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.ordinal {
+  color: var(--flame);
+  font: 1.5rem / 1.2 var(--font-title);
+}
+
+.title {
+  font: clamp(2.25rem, 11vw, 3.5rem) / 1.1 var(--font-title);
+}
+
+.closing .left {
+  animation: from-left 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.closing .right {
+  animation: from-right 0.9s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.closing .announcement {
+  visibility: hidden;
+}
+
+.closed .announcement {
+  animation: appear 0.8s ease-out;
+}
+
+.opening .left {
+  animation: from-left 0.9s cubic-bezier(0.5, 0, 0.7, 1) reverse forwards;
+}
+
+.opening .right {
+  animation: from-right 0.9s cubic-bezier(0.5, 0, 0.7, 1) reverse forwards;
+}
+
+.opening .announcement {
+  animation: appear 0.3s ease-in reverse forwards;
+}
+
+@keyframes from-left {
+  from {
+    transform: translateX(-110%);
+  }
+}
+
+@keyframes from-right {
+  from {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

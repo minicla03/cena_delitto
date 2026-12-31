@@ -24,6 +24,8 @@ describe('contrasto dei colori', () => {
     ['ink', 'ivory-shade'],
     ['umber', 'ivory-shade'],
     ['ink', 'brass'],
+    ['ivory', 'velvet-light'],
+    ['flame', 'velvet'],
     ['ivory', 'wax'],
     ['ivory', 'wax-deep'],
   ])('%s su %s è leggibile', (a, b) => {

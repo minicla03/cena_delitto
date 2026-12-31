@@ -18,6 +18,10 @@
   --brass: #d1a34a;
   --flame: #f0b446;
 
+  /* Il sipario tra un atto e l'altro. */
+  --velvet: #12332a;
+  --velvet-light: #1f5043;
+
   /* Solo per votazioni, accuse e sigillo: se lo schermo è rosso, sta succedendo qualcosa. */
   --wax: #a62b22;
   --wax-deep: #8a221a;

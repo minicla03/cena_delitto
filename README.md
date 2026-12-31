@@ -8,9 +8,9 @@ Web app per giocare una cena con delitto. Chi organizza prepara la storia e diri
 2. **Inserisci la storia** nella sezione Storia: introduzione, personaggi con i loro segreti, atti, indizi e soluzione. Si salva da sola. Un indizio può essere per tutti o solo per alcuni personaggi.
 3. **Invita** dalla sezione Stanza: mostra il QR, oppure condividi il link.
 4. **Assegna i personaggi** dalla sezione Giocatori, man mano che gli amici entrano.
-5. **Dirigi** dalla sezione Regia: distribuisci le buste, inizia la serata, passa da un atto all'altro e sblocca gli indizi.
+5. **Dirigi** dalla sezione Regia: distribuisci le buste, inizia la serata, passa da un atto all'altro e sblocca gli indizi. A ogni nuovo atto si chiude un sipario sui telefoni, ne annuncia il titolo e si riapre sulla Storia.
 6. **Votazioni.** Un giocatore può chiederne una in qualunque momento e tu decidi se avviarla. Il più votato si difende a tempo, poi il gioco continua: nessuno viene eliminato.
-7. **Colpo di scena.** Dalla Regia puoi spegnere le luci: lampo, tuono e schermo nero con la tua frase su tutti i telefoni, finché non riaccendi. Al buio prepara l'atto o l'indizio successivo.
+7. **Colpo di scena.** Dalla Regia puoi spegnere le luci: lampo, tuono e schermo nero con la tua frase su tutti i telefoni, finché non riaccendi. Al buio prepara l'atto o l'indizio successivo: il sipario aspetta che torni la luce.
 8. **Taccuino.** Ogni giocatore ha appunti privati: una pagina per le ipotesi, e per ogni personaggio note e un segno (innocente, in dubbio, colpevole) che ritrova accanto ai nomi quando si vota. Neanche tu li vedi.
 9. **Finale.** Avvia l'accusa finale, aspetta le risposte e rivela la soluzione a tutti.
 

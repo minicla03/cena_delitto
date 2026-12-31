@@ -22,6 +22,12 @@
   animation: none;
 }
 
+/* Lascia vedere la pagina: la copre il sipario. */
+.stage {
+  overflow: hidden;
+  animation: none;
+}
+
 .content {
   width: min(100%, var(--column));
   margin-inline: auto;
