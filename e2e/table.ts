@@ -92,7 +92,8 @@ export async function start(admin: Page): Promise<void> {
 export const section = (page: Page, name: string) => page.getByRole('navigation').getByRole('button', { name }).click()
 
 export const vote = async (phone: Phone, name: CharacterName) => {
-  await phone.page.getByRole('radio', { name }).check()
+  // Non `check()`: l'ultimo voto chiude la votazione e la casella sparisce prima di poterla rileggere.
+  await phone.page.getByRole('radio', { name }).click()
 }
 
 export const launchIphone = () => webkit.launch()

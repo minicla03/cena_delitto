@@ -14,11 +14,15 @@ interface Props {
 export function RoomShare({ code, url }: Props) {
   const [message, setMessage] = useState('')
 
-  const copy = () =>
-    navigator.clipboard.writeText(url).then(
-      () => setMessage('Link copiato.'),
-      () => setMessage(`Copialo a mano: ${url}`),
-    )
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url)
+      setMessage('Link copiato.')
+    } catch {
+      // Gli appunti possono essere negati, o mancare del tutto senza https.
+      setMessage(`Copialo a mano: ${url}`)
+    }
+  }
   // Chi chiude il menu di condivisione non ha commesso un errore.
   const share = () => navigator.share({ title: 'Cena con delitto', url }).catch(() => undefined)
 
