@@ -5,10 +5,12 @@ import { CreateRoomPage } from './pages/CreateRoomPage/CreateRoomPage'
 import { HomePage } from './pages/HomePage/HomePage'
 import { JoinPage } from './pages/JoinPage/JoinPage'
 import { PlayerPage } from './pages/PlayerPage/PlayerPage'
+import { Splash } from './pages/Splash/Splash'
 
 export function Router() {
   return (
     <BrowserRouter>
+      <Splash />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/nuova" element={<CreateRoomPage />} />

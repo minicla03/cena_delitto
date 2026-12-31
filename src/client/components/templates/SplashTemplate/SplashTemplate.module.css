@@ -1,0 +1,42 @@
+.splash {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--field);
+  cursor: pointer;
+  transition: opacity 0.4s ease-in;
+}
+
+.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, 26rem);
+  padding: var(--space-4) 1.5rem;
+  text-align: center;
+}
+
+.title {
+  margin-top: var(--space-3);
+  font: var(--title-large) / 1.1 var(--font-title);
+  animation: emerge 0.9s 0.8s ease-out backwards;
+}
+
+.line {
+  color: var(--mist);
+  animation: emerge 0.8s 1.4s ease-out backwards;
+}
+
+@keyframes emerge {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
