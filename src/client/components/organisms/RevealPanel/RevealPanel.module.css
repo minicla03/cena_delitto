@@ -1,0 +1,12 @@
+.culprit {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--wax);
+}
+
+.accusation {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--night-line);
+}

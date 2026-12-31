@@ -1,0 +1,30 @@
+.overlay {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  animation: rise 0.25s ease-out;
+}
+
+.wax {
+  background: linear-gradient(var(--wax), #8f241c);
+}
+
+.night {
+  background: var(--night);
+}
+
+.content {
+  width: min(100%, var(--column));
+  margin-inline: auto;
+  padding: calc(2.25rem + env(safe-area-inset-top)) 1.5rem calc(2.25rem + env(safe-area-inset-bottom));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

@@ -1,0 +1,27 @@
+.stack {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.tight {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.muted {
+  color: var(--mist);
+}
+
+.center {
+  text-align: center;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.bar > button {
+  flex: 1 1 9rem;
+}
