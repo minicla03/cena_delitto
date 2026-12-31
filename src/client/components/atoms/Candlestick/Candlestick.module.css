@@ -5,6 +5,15 @@
   overflow: visible;
 }
 
+.out .flame,
+.out .glow {
+  opacity: 0;
+}
+
+.out .body {
+  filter: brightness(0.3);
+}
+
 .lighting .flame {
   transform-origin: 170px 95px;
   animation: ignite 0.7s 0.4s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;

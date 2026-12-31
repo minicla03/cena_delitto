@@ -14,9 +14,15 @@ export interface Phone {
   rejoinCode: string
 }
 
+/** Una pagina che ha già visto la schermata iniziale: la prova `apertura.spec.ts`. */
+export async function openPage(context: BrowserContext): Promise<Page> {
+  await context.addInitScript(() => sessionStorage.setItem('cena:apertura', '1'))
+  return context.newPage()
+}
+
 export async function openRoom(browser: Browser): Promise<{ admin: Page; code: string }> {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
-  const admin = await context.newPage()
+  const admin = await openPage(context)
   await admin.goto('/nuova')
   await admin.getByLabel('Password organizzatore').fill(PASSWORD)
   await admin.getByRole('button', { name: 'Crea la stanza' }).click()
@@ -62,7 +68,7 @@ export async function writeStory(admin: Page): Promise<void> {
 
 export async function joinRoom(browser: Browser, device: string, code: string, name: string): Promise<Phone> {
   const context = await browser.newContext({ ...devices[device], baseURL: 'http://localhost:8788', locale: 'it-IT' })
-  const page = await context.newPage()
+  const page = await openPage(context)
   const received: string[] = []
   page.on('websocket', (socket) => socket.on('framereceived', ({ payload }) => received.push(String(payload))))
   await page.goto(`/s/${code}`)

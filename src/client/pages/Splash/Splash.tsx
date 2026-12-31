@@ -1,32 +1,48 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 import { SplashTemplate } from '../../components/templates/SplashTemplate/SplashTemplate'
 import { loadSession } from '../../services/session'
+import { sounds } from '../../services/sound/sounds'
 
 /** Entrambe le durate seguono `SplashTemplate.module.css`. */
 const SHOWN_FOR_MS = 3600
 const FADE_MS = 400
 const SEEN_KEY = 'cena:apertura'
 
-/** Schermata iniziale: una volta per visita, e mai davanti a una partita in corso. */
+type Stage = 'waiting' | 'playing' | 'leaving' | 'gone'
+
+/**
+ * Schermata iniziale: una volta per visita, e mai davanti a una partita in corso.
+ * Aspetta un tocco perché senza i browser non concedono l'audio, né qui né per il resto della serata.
+ */
 export function Splash() {
   const { pathname } = useLocation()
-  const [stage, setStage] = useState<'shown' | 'leaving' | 'gone'>(() => (isWelcome(pathname) && !wasSeen() ? 'shown' : 'gone'))
+  const [stage, setStage] = useState<Stage>(() => (isWelcome(pathname) && !wasSeen() ? 'waiting' : 'gone'))
+  const silence = useRef<() => void>(undefined)
+
+  const touch = useCallback(() => {
+    if (stage === 'waiting') {
+      markSeen()
+      silence.current = sounds.playOnTouch('opening')
+      setStage('playing')
+    }
+    if (stage === 'playing') {
+      silence.current?.()
+      setStage('leaving')
+    }
+  }, [stage])
 
   useEffect(() => {
     if (stage === 'gone') return
-    markSeen()
-    if (stage === 'leaving') {
-      const timer = setTimeout(() => setStage('gone'), FADE_MS)
-      return () => clearTimeout(timer)
-    }
-    const leave = () => setStage('leaving')
-    const timer = setTimeout(leave, SHOWN_FOR_MS)
-    window.addEventListener('keydown', leave)
-    return () => {
-      clearTimeout(timer)
-      window.removeEventListener('keydown', leave)
-    }
+    window.addEventListener('keydown', touch)
+    return () => window.removeEventListener('keydown', touch)
+  }, [stage, touch])
+
+  useEffect(() => {
+    if (stage !== 'playing' && stage !== 'leaving') return
+    const playing = stage === 'playing'
+    const timer = setTimeout(() => setStage(playing ? 'leaving' : 'gone'), playing ? SHOWN_FOR_MS : FADE_MS)
+    return () => clearTimeout(timer)
   }, [stage])
 
   if (stage === 'gone') return null
@@ -35,8 +51,9 @@ export function Splash() {
       opening="Cena con"
       title="delitto"
       line="Stasera qualcuno mente."
-      leaving={stage === 'leaving'}
-      onSkip={() => setStage('leaving')}
+      invite="Tocca per accendere la candela"
+      stage={stage}
+      onTouch={touch}
     />
   )
 }

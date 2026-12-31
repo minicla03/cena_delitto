@@ -15,7 +15,7 @@ Web app per giocare una cena con delitto. Chi organizza prepara la storia e diri
 
 In fondo alla sezione Storia puoi scaricare una copia della storia e caricarla in un'altra stanza. Fallo prima della serata: una stanza ferma da 90 giorni viene cancellata.
 
-I suoni si spengono in fondo alla sezione Storia per i giocatori, nella sezione Stanza per te.
+La schermata iniziale aspetta un tocco perché i browser permettono l'audio solo dopo: quel tocco abilita anche i suoni della serata. I suoni si spengono in fondo alla sezione Storia per i giocatori, nella sezione Stanza per te.
 
 Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu rientri nella regia da qualunque dispositivo con la password.
 

@@ -130,7 +130,7 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
           <Toggle label="Suoni" checked={sound.enabled} onChange={sound.setEnabled} />
         </div>
       )}
-      {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} onOpen={() => sound.play('seal')} />}
+      {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} onOpen={() => sound.playOnTouch('seal')} />}
       {tab === 'clues' && <ClueList clues={view.clues} newIds={clues.unseen} />}
       {tab === 'suspects' && room.notes && (
         <SuspectNotebook characters={view.characters} notes={room.notes} onNote={saveNote} />

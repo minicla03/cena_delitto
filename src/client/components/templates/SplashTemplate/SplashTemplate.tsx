@@ -8,24 +8,27 @@ interface Props {
   opening: string
   title: string
   line: string
-  /** Sta svanendo: non deve più fermare i tocchi diretti alla pagina sotto. */
-  leaving: boolean
-  onSkip(): void
+  /** Invito a toccare, finché la candela è spenta. */
+  invite: string
+  /** `leaving` svanisce e non ferma più i tocchi diretti alla pagina sotto. */
+  stage: 'waiting' | 'playing' | 'leaving'
+  onTouch(): void
 }
 
 /**
- * Apertura: una candela si accende nel buio, sul muro sale l'ombra di un pugnale e affiora
+ * Apertura: al tocco una candela si accende nel buio, sul muro sale l'ombra di un pugnale e affiora
  * il titolo; alla fine l'ombra scatta e la luce vacilla. È solo scena, la pagina è già pronta sotto.
  */
-export function SplashTemplate({ opening, title, line, leaving, onSkip }: Props) {
+export function SplashTemplate({ opening, title, line, invite, stage, onTouch }: Props) {
   return (
-    <div className={`${css.splash} ${leaving ? css.leaving : ''}`} aria-hidden="true" onClick={onSkip}>
+    <div className={`${css.splash} ${css[stage] ?? ''}`} aria-hidden="true" onClick={onTouch}>
       <div className={css.wall} />
       <div className={css.stage}>
         <div className={css.shadow}>
           <div className={css.tremble}><DaggerShadow /></div>
         </div>
-        <div className={css.candle}><Candlestick lighting /></div>
+        <div className={css.candle}><Candlestick state={stage === 'waiting' ? 'out' : 'lighting'} /></div>
+        {stage === 'waiting' && <p className={css.invite}>{invite}</p>}
         <p className={css.opening}>{opening}</p>
         <p className={css.title}>
           {[...title].map((letter, index) => (

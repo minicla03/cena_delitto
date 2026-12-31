@@ -4,15 +4,16 @@ import type { Sound } from '../services/sound/synth'
 
 export type Play = (sound: Sound) => void
 
-const play: Play = (sound) => sounds.play(sound)
+const play: Play = (sound) => void sounds.play(sound)
+const playOnTouch: Play = (sound) => void sounds.playOnTouch(sound)
 
-export function useSounds(): { enabled: boolean; setEnabled(enabled: boolean): void; play: Play } {
+export function useSounds(): { enabled: boolean; setEnabled(enabled: boolean): void; play: Play; playOnTouch: Play } {
   const [enabled, setState] = useState(sounds.enabled)
   const setEnabled = useCallback((next: boolean) => {
     sounds.setEnabled(next)
     setState(next)
     // Un assaggio: conferma che si sente davvero.
-    sounds.play('clue')
+    playOnTouch('clue')
   }, [])
-  return { enabled, setEnabled, play }
+  return { enabled, setEnabled, play, playOnTouch }
 }

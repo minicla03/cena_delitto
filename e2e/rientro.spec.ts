@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { assign, joinRoom, openRoom, section, start, vote, writeStory } from './table'
+import { assign, joinRoom, openPage, openRoom, section, start, vote, writeStory } from './table'
 
 test('ricaricare, perdere la rete e cambiare telefono non fa perdere nulla', async ({ browser }) => {
   const { admin, code } = await openRoom(browser)
@@ -15,7 +15,7 @@ test('ricaricare, perdere la rete e cambiare telefono non fa perdere nulla', asy
     await section(anna.page, 'Sospettati')
     await anna.page.getByLabel('I tuoi appunti su Cuoca').fill('mente sul vino')
     await section(anna.page, 'Storia')
-    const other = await (await browser.newContext()).newPage()
+    const other = await openPage(await browser.newContext())
     await other.goto(`/s/${code}`)
     await other.getByRole('button', { name: 'Sono già entrato, ho un codice' }).click()
     await other.getByLabel('Codice di rientro').fill(anna.rejoinCode)

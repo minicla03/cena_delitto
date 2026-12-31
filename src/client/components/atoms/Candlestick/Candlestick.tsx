@@ -1,9 +1,9 @@
 import css from './Candlestick.module.css'
 
-/** Illustrazione dell'ingresso. Con `lighting` parte spenta e si accende. */
-export function Candlestick({ lighting = false }: { lighting?: boolean }) {
+/** Illustrazione dell'ingresso: accesa, spenta, o mentre si accende. */
+export function Candlestick({ state = 'lit' }: { state?: 'lit' | 'out' | 'lighting' }) {
   return (
-    <svg className={`${css.art} ${lighting ? css.lighting : ''}`} viewBox="0 0 340 236" aria-hidden="true">
+    <svg className={`${css.art} ${css[state] ?? ''}`} viewBox="0 0 340 236" aria-hidden="true">
       <defs>
         <radialGradient id="candle-glow">
           <stop offset="0" stopColor="#f3c264" stopOpacity=".55" />

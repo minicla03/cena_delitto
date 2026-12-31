@@ -9,7 +9,7 @@ export class Sounds {
 
   constructor(
     private readonly createContext: () => AudioContext | null,
-    private readonly render: (context: AudioContext, sound: Sound) => void,
+    private readonly render: (context: AudioContext, sound: Sound) => () => void,
   ) {}
 
   get enabled(): boolean {
@@ -27,21 +27,33 @@ export class Sounds {
   }
 
   /** Da chiamare a ogni tocco: i browser concedono l'audio solo allora, e lo sospendono a telefono bloccato. */
-  unlock(): void {
+  async unlock(): Promise<void> {
     this.context ??= this.createContext()
-    if (this.context && this.context.state !== 'running') void this.context.resume().catch(() => undefined)
+    if (this.context && this.context.state !== 'running') await this.context.resume().catch(() => undefined)
   }
 
   /** Se l'audio non è concesso si perde: un tuono in ritardo sarebbe peggio di nessun tuono. */
-  play(sound: Sound): void {
-    if (this.on && this.context?.state === 'running') this.render(this.context, sound)
+  play(sound: Sound): () => void {
+    return this.on && this.context?.state === 'running' ? this.render(this.context, sound) : () => undefined
+  }
+
+  /** Per un suono che risponde a un tocco, magari il primo: aspetta che il browser conceda l'audio. */
+  playOnTouch(sound: Sound): () => void {
+    let silenced = false
+    let stop = () => {
+      silenced = true
+    }
+    void this.unlock().then(() => {
+      if (!silenced) stop = this.play(sound)
+    })
+    return () => stop()
   }
 }
 
 export const sounds = new Sounds(() => (typeof AudioContext === 'undefined' ? null : new AudioContext()), synthesize)
 
 export function listenForTouches(): void {
-  for (const type of ['pointerup', 'click', 'keydown']) window.addEventListener(type, () => sounds.unlock(), { capture: true })
+  for (const type of ['pointerup', 'click', 'keydown']) window.addEventListener(type, () => void sounds.unlock(), { capture: true })
 }
 
 function readOff(): boolean {

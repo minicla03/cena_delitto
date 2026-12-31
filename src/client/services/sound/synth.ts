@@ -1,15 +1,31 @@
-export type Sound = 'thunder' | 'seal' | 'clue' | 'tick'
+export type Sound = 'opening' | 'thunder' | 'seal' | 'clue' | 'tick'
 
-/** Suoni costruiti al momento: niente file da scaricare. */
-export function synthesize(context: BaseAudioContext, sound: Sound): void {
+/** Suoni costruiti al momento: niente file da scaricare. Restituisce come zittirli. */
+export function synthesize(context: BaseAudioContext, sound: Sound): () => void {
   const output = context.createDynamicsCompressor()
-  output.connect(context.destination)
+  const volume = context.createGain()
+  output.connect(volume).connect(context.destination)
   RECIPES[sound](context, output, context.currentTime + 0.02)
+  return () => volume.gain.setTargetAtTime(0, context.currentTime, 0.06)
 }
 
 type Recipe = (context: BaseAudioContext, output: AudioNode, at: number) => void
 
 const RECIPES: Record<Sound, Recipe> = {
+  /** Segue i tempi di `SplashTemplate.module.css`: fiammifero, tensione, e la lama quando l'ombra scatta. */
+  opening(context, output, at) {
+    noise(context, output, { at: at + 0.3, lasts: 0.35, peak: 1, filter: 'bandpass', from: 2600, to: 5200 })
+    noise(context, output, { at: at + 0.55, lasts: 0.9, peak: 0.9, filter: 'lowpass', from: 1600, to: 260 })
+    for (const from of [55, 58.3, 82.5]) tone(context, output, { at: at + 0.9, lasts: 2.9, peak: 0.2, rise: 2, from, to: from * 1.12 })
+    // Gli altoparlanti dei telefoni non rendono i bassi: le stesse note, due ottave sopra.
+    for (const from of [220, 233, 330]) tone(context, output, { at: at + 1, lasts: 2.7, peak: 0.07, rise: 1.9, from, to: from * 1.12 })
+    for (const from of [622, 659, 740]) tone(context, output, { at: at + 1.9, lasts: 1.6, peak: 0.05, rise: 1.1, from, to: from * 1.06 })
+    const strike = at + 3
+    noise(context, output, { at: strike, lasts: 0.4, peak: 0.4, filter: 'bandpass', from: 3500, to: 9000 })
+    for (const [from, peak] of [[2093, 0.12], [3170, 0.1], [4730, 0.07]] as const) tone(context, output, { at: strike, lasts: 1.3, peak, from, to: from * 1.01 })
+    tone(context, output, { at: strike + 0.1, lasts: 1.2, peak: 0.8, from: 95, to: 34 })
+  },
+
   /** Schianto, poi un brontolio che si allontana a ondate. */
   thunder(context, output, at) {
     noise(context, output, { at, lasts: 0.5, peak: 0.7, filter: 'highpass', from: 900, to: 300 })
@@ -54,6 +70,8 @@ interface Burst {
   /** Frequenze di partenza e di arrivo, in hertz. */
   from: number
   to: number
+  /** Secondi per arrivare al massimo; di norma quasi subito. */
+  rise?: number
 }
 
 function tone(context: BaseAudioContext, output: AudioNode, burst: Burst): void {
@@ -82,10 +100,10 @@ function sweep(frequency: AudioParam, { at, lasts, from, to }: Burst): void {
 }
 
 /** Attacco rapido e coda che si spegne, senza scatti udibili. */
-function fading(context: BaseAudioContext, { at, lasts, peak }: Burst): GainNode {
+function fading(context: BaseAudioContext, { at, lasts, peak, rise = Math.min(0.03, lasts / 5) }: Burst): GainNode {
   const gain = context.createGain()
   gain.gain.setValueAtTime(0.0001, at)
-  gain.gain.exponentialRampToValueAtTime(peak, at + Math.min(0.03, lasts / 5))
+  gain.gain.exponentialRampToValueAtTime(peak, at + rise)
   gain.gain.exponentialRampToValueAtTime(0.0001, at + lasts)
   return gain
 }

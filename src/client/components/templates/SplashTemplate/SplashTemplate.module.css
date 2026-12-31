@@ -13,6 +13,26 @@
   transition: opacity 0.4s ease-in;
 }
 
+/* Tutto resta al suo posto ma non si vede: le animazioni partono quando la candela si accende. */
+.waiting :is(.wall, .shadow, .opening, .title, .title span, .line) {
+  visibility: hidden;
+  animation: none;
+}
+
+.invite {
+  position: absolute;
+  inset: 62% 1.5rem auto;
+  font: var(--title-small) / 1.2 var(--font-title);
+  text-wrap: balance;
+  animation: breathe 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from {
+    opacity: 0.45;
+  }
+}
+
 .leaving {
   opacity: 0;
   pointer-events: none;
