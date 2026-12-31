@@ -1,0 +1,13 @@
+.wrap {
+  display: grid;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.code {
+  margin-top: var(--space-2);
+  font-family: var(--font-title);
+  font-size: 3rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+}

@@ -1,0 +1,10 @@
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.code input {
+  font-size: 1.5rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
