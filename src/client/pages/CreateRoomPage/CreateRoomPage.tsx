@@ -18,7 +18,12 @@ export function CreateRoomPage() {
     <EntryTemplate
       title="Prepara la serata"
       lead="Crea una stanza: poi scriverai la storia e inviterai i giocatori."
-      footer={<Button look="link" onClick={() => void navigate('/')}>Torna all’ingresso</Button>}
+      footer={
+        <>
+          <Button look="link" onClick={() => void navigate('/organizzatori')}>Altri organizzatori</Button>
+          <Button look="link" onClick={() => void navigate('/')}>Torna all’ingresso</Button>
+        </>
+      }
     >
       <OrganizerForm submitLabel="Crea la stanza" onSubmit={create} />
     </EntryTemplate>

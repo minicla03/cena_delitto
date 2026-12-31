@@ -26,6 +26,8 @@ const MESSAGES: Record<AppErrorCode, string> = {
   closed: 'Il tempo è scaduto.',
   bad_credentials: 'Non corrisponde. Controlla e riprova.',
   too_many_attempts: 'Troppi tentativi. Riprova tra 15 minuti.',
+  not_owner: 'Questa stanza è di un altro organizzatore: serve la sua password.',
+  password_taken: 'Questa password è già usata. Scegline un’altra.',
   not_configured: 'La password organizzatore non è ancora stata impostata sul server.',
 }
 

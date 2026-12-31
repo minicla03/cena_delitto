@@ -85,6 +85,8 @@ export type ErrorCode =
   | 'bad_credentials'
   | 'too_many_attempts'
   | 'not_configured'
+  | 'not_owner'
+  | 'password_taken'
 
 export interface VoteResult {
   id: string

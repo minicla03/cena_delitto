@@ -20,6 +20,10 @@ La schermata iniziale aspetta un tocco perché i browser permettono l'audio solo
 
 Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu riapri le tue stanze dalla pagina iniziale, sul dispositivo con cui le hai create; da un altro scrivi il codice della stanza, scegli "Sono l'organizzatore" e metti la password. Segnati il codice: serve per ritrovare la stanza.
 
+## Più organizzatori
+
+La password impostata su Cloudflare è quella principale. Con quella, da "Organizzo io una cena" → "Altri organizzatori", puoi dare a un amico una password sua: crea le proprie stanze e riapre solo quelle. La password principale apre tutte le stanze, anche quelle degli altri, purché se ne conosca il codice.
+
 ## Avvio in locale
 
 Serve Node 22.19 o successivo.
@@ -72,4 +76,4 @@ npx wrangler secret put ORGANIZER_PASSWORD
 
 Se vuoi che Cloudflare pubblichi da solo a ogni aggiornamento di `main`, collega il repository al progetto `cena-con-delitto` già esistente (crearne uno nuovo farebbe un secondo sito) e in Settings → Build imposta `npm run build` come comando di build: la cartella `dist` non è nel repository.
 
-Finché la password non è impostata, nessuno può creare stanze. Usane una lunga: chi la conosce può entrare nella regia di ogni stanza.
+Finché la password non è impostata, nessuno può creare stanze. Usane una lunga e non condividerla: chi la conosce può entrare nella regia di ogni stanza.

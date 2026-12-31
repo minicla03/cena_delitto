@@ -24,8 +24,13 @@ export interface Blackout {
   endsAt: number
 }
 
+/** Chi ha la password principale del sito: apre ogni stanza. */
+export const MAIN_ORGANIZER = 'main'
+
 export interface Room {
   code: string
+  /** L'organizzatore che l'ha creata. */
+  ownerId: string
   phase: Phase
   story: Story
   players: Player[]
@@ -52,9 +57,10 @@ export interface Ctx {
   newId(): string
 }
 
-export function createRoom(code: string, adminTokenHash: string, now: number): Room {
+export function createRoom(code: string, adminTokenHash: string, now: number, ownerId = MAIN_ORGANIZER): Room {
   return {
     code,
+    ownerId,
     phase: 'preparation',
     story: EMPTY_STORY,
     players: [],

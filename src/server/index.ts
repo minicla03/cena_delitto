@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { organizerChangeSchema } from '../shared/organizers'
 import type { ErrorCode } from '../shared/protocol'
 import { networkOf } from './attempts'
 import { newRoomCode, ROOM_CODE } from './credentials'
@@ -10,8 +11,10 @@ const STATUS: Record<ErrorCode, number> = {
   invalid: 400,
   bad_credentials: 401,
   not_allowed: 403,
+  not_owner: 403,
   not_found: 404,
   name_taken: 409,
+  password_taken: 409,
   room_full: 409,
   wrong_phase: 409,
   busy: 409,
@@ -25,6 +28,7 @@ const STATUS: Record<ErrorCode, number> = {
 }
 
 const passwordBody = z.object({ password: z.string().max(200) })
+const organizersBody = passwordBody.extend({ change: organizerChangeSchema.optional() })
 const nameBody = z.object({ name: z.string().max(200) })
 const rejoinBody = z.object({ rejoinCode: z.string().max(20) })
 
@@ -33,6 +37,7 @@ export default {
     const [, api, resource, code, action, ...rest] = new URL(request.url).pathname.split('/')
     if (api !== 'api' || rest.length > 0) return failure('not_found')
     if (resource === 'health' && !code) return Response.json({ ok: true })
+    if (resource === 'organizers' && !code && request.method === 'POST') return manageOrganizers(request, env)
     if (resource !== 'rooms') return failure('not_found')
     if (!code) return request.method === 'POST' ? createRoom(request, env) : failure('not_found')
     return visitRoom(request, env, code.toUpperCase(), action)
@@ -43,12 +48,19 @@ async function createRoom(request: Request, env: Env): Promise<Response> {
   const body = await read(request, passwordBody)
   if (!body) return failure('invalid')
   const check = await gate(env).checkOrganizer(addressOf(request), body.password)
-  if (check !== 'ok') return failure(check)
+  if (!check.ok) return failure(check.error)
   for (;;) {
     const code = newRoomCode()
-    const token = await roomOf(env, code).create(code)
+    const token = await roomOf(env, code).create(code, check.organizerId)
     if (token) return Response.json({ code, token }, { status: 201 })
   }
+}
+
+async function manageOrganizers(request: Request, env: Env): Promise<Response> {
+  const body = await read(request, organizersBody)
+  if (!body) return failure('invalid')
+  const result = await gate(env).manageOrganizers(addressOf(request), body.password, body.change)
+  return result.ok ? Response.json({ organizers: result.organizers }) : failure(result.error)
 }
 
 async function visitRoom(request: Request, env: Env, code: string, action: string | undefined): Promise<Response> {
@@ -87,9 +99,9 @@ async function visitRoom(request: Request, env: Env, code: string, action: strin
       const body = await read(request, passwordBody)
       if (!body) return failure('invalid')
       const check = await gate(env).checkOrganizer(addressOf(request), body.password)
-      if (check !== 'ok') return failure(check)
-      const token = await room.addAdminDevice()
-      return token ? Response.json({ token }) : failure('not_found')
+      if (!check.ok) return failure(check.error)
+      const device = await room.addAdminDevice(check.organizerId)
+      return device.ok ? Response.json({ token: device.token }) : failure(device.error)
     }
 
     default:

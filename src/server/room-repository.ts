@@ -1,4 +1,4 @@
-import type { Room } from '../domain/room'
+import { MAIN_ORGANIZER, type Room } from '../domain/room'
 import { changeNote, type Mark, type Notebook, type NoteChange } from '../shared/notebook'
 
 /** Archivio di una stanza. Gli appunti stanno a parte perché la riga della stanza resti piccola. */
@@ -24,9 +24,9 @@ export class RoomRepository {
     if (!this.exists()) return null
     const [row] = this.sql.exec<{ json: string }>('SELECT json FROM room').toArray()
     if (!row) return null
-    // Le stanze salvate prima che esistesse il colpo di scena non hanno `blackout`.
-    const saved = JSON.parse(row.json) as Omit<Room, 'blackout'> & Partial<Pick<Room, 'blackout'>>
-    return { ...saved, blackout: saved.blackout ?? null }
+    // Campi che mancano alle stanze salvate prima del colpo di scena e degli altri organizzatori.
+    const saved = JSON.parse(row.json) as Omit<Room, 'blackout' | 'ownerId'> & Partial<Pick<Room, 'blackout' | 'ownerId'>>
+    return { ...saved, blackout: saved.blackout ?? null, ownerId: saved.ownerId ?? MAIN_ORGANIZER }
   }
 
   save(room: Room): void {

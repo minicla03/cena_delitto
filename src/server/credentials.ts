@@ -37,6 +37,18 @@ export async function samePassword(a: string, b: string): Promise<boolean> {
   return crypto.subtle.timingSafeEqual(x, y)
 }
 
+/** Per password scelte da persone: provarne molte su un archivio rubato deve costare caro. */
+export async function slowHash(password: string, salt: string): Promise<string> {
+  const text = new TextEncoder()
+  const key = await crypto.subtle.importKey('raw', text.encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await crypto.subtle.deriveBits(
+    { name: 'PBKDF2', hash: 'SHA-256', salt: text.encode(salt), iterations: 100_000 },
+    key,
+    256,
+  )
+  return base64url(new Uint8Array(bits))
+}
+
 const sha256 = async (text: string) =>
   new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
 

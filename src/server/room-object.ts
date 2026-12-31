@@ -1,6 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import { abandonedAt, applyCommand, expire, nextDeadline } from '../domain/apply'
-import { createRoom, type Actor, type Ctx, type Room } from '../domain/room'
+import { createRoom, MAIN_ORGANIZER, type Actor, type Ctx, type Room } from '../domain/room'
 import { addPlayer } from '../domain/roster'
 import { adminView, playerView } from '../domain/views'
 import { FREE_PAGE, type NoteChange } from '../shared/notebook'
@@ -26,11 +26,11 @@ export class RoomObject extends DurableObject<Env> {
   // Accesso
 
   /** Restituisce il token dell'admin, o null se il codice è già in uso. */
-  async create(code: string): Promise<string | null> {
+  async create(code: string, ownerId: string): Promise<string | null> {
     const token = newToken()
     const hash = await hashToken(token)
     if (this.rooms.exists()) return null
-    const room = createRoom(code, hash, Date.now())
+    const room = createRoom(code, hash, Date.now(), ownerId)
     this.rooms.create(room)
     this.schedule(room)
     return token
@@ -66,13 +66,15 @@ export class RoomObject extends DurableObject<Env> {
     return token
   }
 
-  async addAdminDevice(): Promise<string | null> {
+  /** La regia si apre a chi ha creato la stanza e al proprietario del sito. */
+  async addAdminDevice(organizerId: string): Promise<{ ok: true; token: string } | { ok: false; error: ErrorCode }> {
     const token = newToken()
     const hash = await hashToken(token)
     const room = this.rooms.load()
-    if (!room) return null
+    if (!room) return { ok: false, error: 'not_found' }
+    if (organizerId !== MAIN_ORGANIZER && organizerId !== room.ownerId) return { ok: false, error: 'not_owner' }
     this.rooms.save({ ...room, adminTokenHashes: withDevice(room.adminTokenHashes, hash) })
-    return token
+    return { ok: true, token }
   }
 
   // Collegamento in diretta
