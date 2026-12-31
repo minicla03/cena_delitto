@@ -3,8 +3,8 @@ import { useLocation } from 'react-router'
 import { SplashTemplate } from '../../components/templates/SplashTemplate/SplashTemplate'
 import { loadSession } from '../../services/session'
 
-const SHOWN_FOR_MS = 2600
-/** Come la dissolvenza in `SplashTemplate.module.css`. */
+/** Entrambe le durate seguono `SplashTemplate.module.css`. */
+const SHOWN_FOR_MS = 3600
 const FADE_MS = 400
 const SEEN_KEY = 'cena:apertura'
 
@@ -32,7 +32,8 @@ export function Splash() {
   if (stage === 'gone') return null
   return (
     <SplashTemplate
-      title="Cena con delitto"
+      opening="Cena con"
+      title="delitto"
       line="Stasera qualcuno mente."
       leaving={stage === 'leaving'}
       onSkip={() => setStage('leaving')}

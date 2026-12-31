@@ -15,10 +15,10 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('Splash', () => {
-  it.each(['/', '/s/ABC234'])('compare aprendo %s e se ne va da sola in 3 secondi', (path) => {
+  it.each(['/', '/s/ABC234'])('compare aprendo %s e se ne va da sola in 4 secondi', (path) => {
     open(path)
     expect(screen.getByText(LINE)).toBeInTheDocument()
-    pass(2000)
+    pass(3000)
     expect(screen.getByText(LINE)).toBeInTheDocument()
     pass(600)
     pass(400)

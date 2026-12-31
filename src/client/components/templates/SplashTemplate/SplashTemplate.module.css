@@ -1,11 +1,14 @@
+/* Tutta la scena dura quanto `SHOWN_FOR_MS` in Splash.tsx. Senza animazioni resta il quadro acceso. */
 .splash {
+  --scene: 3.6s;
+
   position: fixed;
   z-index: 40;
   inset: 0;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--field);
+  background: #060a09;
   cursor: pointer;
   transition: opacity 0.4s ease-in;
 }
@@ -15,28 +18,130 @@
   pointer-events: none;
 }
 
-.scene {
+/* La luce sul muro, centrata sulla fiamma. */
+.wall {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 46%, #b9822f 0, #7d5722 16%, #46351a 38%, #1b2119 66%, #0a100e 100%);
+  animation: light var(--scene) linear backwards;
+}
+
+.stage {
+  position: relative;
   display: grid;
-  gap: var(--space-2);
+  align-content: center;
+  justify-items: center;
   width: min(100%, 26rem);
-  padding: var(--space-4) 1.5rem;
+  height: min(100dvh, 52rem);
   text-align: center;
 }
 
-.title {
+.shadow {
+  position: absolute;
+  inset: 0 0 auto;
+  /* Legata all'altezza: la punta arriva sempre accanto alla fiamma, mai sul titolo. */
+  width: min(100%, 47dvh);
+  margin-inline: auto;
+  transform-origin: 90% 10%;
+  animation: strike var(--scene) linear backwards;
+}
+
+.tremble {
+  transform-origin: 90% 10%;
+  animation: tremble 0.9s ease-in-out infinite alternate;
+}
+
+.candle {
+  position: relative;
+  width: min(58%, 28dvh);
+  margin-top: 24dvh;
+}
+
+.opening {
+  position: relative;
   margin-top: var(--space-3);
-  font: var(--title-large) / 1.1 var(--font-title);
-  animation: emerge 0.9s 0.8s ease-out backwards;
+  font: var(--title-small) / 1 var(--font-title);
+  animation: emerge 0.7s 1.2s ease-out backwards;
+}
+
+.title {
+  position: relative;
+  font: clamp(4.5rem, 25vw, 6.75rem) / 0.95 var(--font-title);
+  text-shadow: 0 0.04em 0.3em #060a09;
+  white-space: nowrap;
+}
+
+.title span {
+  display: inline-block;
+  animation: emerge 0.6s calc(1.4s + var(--index) * 0.09s) ease-out backwards;
 }
 
 .line {
-  color: var(--mist);
-  animation: emerge 0.8s 1.4s ease-out backwards;
+  position: relative;
+  margin-top: var(--space-3);
+  color: var(--ivory-shade);
+  animation: emerge 0.6s 2.3s ease-out backwards;
+}
+
+@keyframes light {
+  0%,
+  12% {
+    opacity: 0;
+  }
+  16% {
+    opacity: 0.55;
+  }
+  20% {
+    opacity: 0.3;
+  }
+  42%,
+  84% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 0.25;
+  }
+  92% {
+    opacity: 0.85;
+  }
+  96% {
+    opacity: 0.4;
+  }
+}
+
+@keyframes strike {
+  0%,
+  22% {
+    opacity: 0;
+    transform: translate(35%, -20%) rotate(-24deg);
+  }
+  50%,
+  82% {
+    opacity: 1;
+    transform: none;
+  }
+  86% {
+    transform: translate(4%, -5%) rotate(-7deg);
+  }
+  93%,
+  100% {
+    transform: translate(-6%, 14%) rotate(9deg) scale(1.12);
+  }
+}
+
+@keyframes tremble {
+  from {
+    transform: rotate(-0.8deg) scale(1);
+  }
+  to {
+    transform: rotate(0.9deg) scale(1.025);
+  }
 }
 
 @keyframes emerge {
   from {
     opacity: 0;
-    filter: blur(6px);
+    filter: blur(8px);
+    transform: translateY(0.15em);
   }
 }

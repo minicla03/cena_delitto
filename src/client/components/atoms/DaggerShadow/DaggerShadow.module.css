@@ -1,0 +1,8 @@
+.shadow {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: #060a09;
+  opacity: 0.82;
+  filter: blur(2.5px);
+}
