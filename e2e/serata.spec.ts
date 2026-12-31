@@ -29,6 +29,18 @@ test('una serata intera, dalla stanza alla rivelazione', async ({ browser }) => 
     await expect(bruno.page.getByText('Ancora nessun indizio')).toBeVisible()
   })
 
+  await test.step('colpo di scena: buio per tutti, sorpresa al ritorno della luce', async () => {
+    await admin.getByLabel('Frase sullo schermo nero').fill('Un urlo dal giardino.')
+    await admin.getByRole('button', { name: 'Spegni le luci' }).click()
+    await admin.getByRole('button', { name: 'Spegni', exact: true }).click()
+    for (const { page } of [anna, bruno, carla])
+      await expect(page.getByRole('dialog', { name: 'Le luci sono spente' })).toContainText('Un urlo dal giardino.')
+    await admin.getByRole('button', { name: 'Sblocca Orologio fermo' }).click()
+    await admin.getByRole('button', { name: 'Riaccendi le luci' }).click()
+    for (const { page } of [anna, bruno, carla]) await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(bruno.page.getByText('dettaglio Orologio fermo')).toBeVisible()
+  })
+
   await test.step('un giocatore chiede il voto e il più votato si difende', async () => {
     await anna.page.getByRole('button', { name: 'Chiedi una votazione' }).click()
     await expect(anna.page.getByRole('button', { name: 'Richiesta inviata al regista' })).toBeDisabled()

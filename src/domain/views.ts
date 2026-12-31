@@ -1,5 +1,5 @@
 import type { Act, Clue } from '../shared/story'
-import type { AdminActivity, AdminView, Outcome, PlayerActivity, PlayerView, PublicCharacter, SeenClue, Sheet } from '../shared/views'
+import type { AdminActivity, AdminView, BlackoutView, Outcome, PlayerActivity, PlayerView, PublicCharacter, SeenClue, Sheet } from '../shared/views'
 import type { Player, Room } from './room'
 import { voters } from './voters'
 
@@ -24,6 +24,7 @@ export function playerView(room: Room, playerId: string, now: number): PlayerVie
     clues: cluesFor(room, me),
     request: requestState(room, me, now),
     activity: playerActivity(room, me),
+    blackout: blackoutOf(room),
     pastVotes: room.pastVotes,
     outcome: outcomeOf(room),
   }
@@ -49,6 +50,7 @@ export function adminView(room: Room, online: ReadonlySet<string>, now: number):
     unlocked: room.unlocked,
     requestedBy: room.voteRequest?.playerId ?? null,
     activity: adminActivity(room),
+    blackout: blackoutOf(room),
     pastVotes: room.pastVotes,
     outcome: outcomeOf(room),
   }
@@ -157,6 +159,10 @@ function adminActivity(room: Room): AdminActivity | null {
         total,
       }
   }
+}
+
+function blackoutOf({ blackout }: Room): BlackoutView | null {
+  return blackout && { id: blackout.id, text: blackout.text }
 }
 
 function outcomeOf(room: Room): Outcome | null {

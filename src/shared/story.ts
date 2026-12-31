@@ -4,6 +4,7 @@ export const LIMITS = {
   shortText: 120,
   longText: 10_000,
   note: 2_000,
+  blackoutText: 200,
   storyBytes: 500 * 1024,
   players: 30,
   playerName: 40,

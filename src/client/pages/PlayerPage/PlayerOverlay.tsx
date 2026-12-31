@@ -3,6 +3,7 @@ import type { Accusation } from '../../../shared/story'
 import type { PlayerView } from '../../../shared/views'
 import { AccusationOverlay } from '../../components/organisms/AccusationOverlay/AccusationOverlay'
 import { AwaitingReveal } from '../../components/organisms/AwaitingReveal/AwaitingReveal'
+import { BlackoutOverlay } from '../../components/organisms/BlackoutOverlay/BlackoutOverlay'
 import { DefenseOverlay } from '../../components/organisms/DefenseOverlay/DefenseOverlay'
 import { VoteOverlay } from '../../components/organisms/VoteOverlay/VoteOverlay'
 import { VoteResultOverlay } from '../../components/organisms/VoteResultOverlay/VoteResultOverlay'
@@ -29,6 +30,13 @@ interface Props {
 export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
   const { activity, characters } = view
   const myCharacterId = view.me.sheet?.id ?? null
+
+  if (view.blackout)
+    return (
+      <OverlayTemplate key={`blackout-${view.blackout.id}`} label="Le luci sono spente" tone="black">
+        <BlackoutOverlay text={view.blackout.text} />
+      </OverlayTemplate>
+    )
 
   if (activity?.kind === 'vote')
     return (

@@ -17,6 +17,13 @@ export type Activity =
   | { kind: 'accusation'; endsAt: number; duration: number; entries: Record<string, Accusation> }
   | { kind: 'awaitingReveal'; entries: Record<string, Accusation> }
 
+/** Colpo di scena: tutti i telefoni al buio con una frase, fino a `endsAt` in millisecondi. */
+export interface Blackout {
+  id: string
+  text: string
+  endsAt: number
+}
+
 export interface Room {
   code: string
   phase: Phase
@@ -31,6 +38,7 @@ export interface Room {
   /** Giocatore → momento da cui può richiedere di nuovo. */
   cooldowns: Record<string, number>
   activity: Activity | null
+  blackout: Blackout | null
   pastVotes: VoteResult[]
   accusations: Record<string, Accusation>
   adminTokenHashes: string[]
@@ -57,6 +65,7 @@ export function createRoom(code: string, adminTokenHash: string, now: number): R
     voteRequest: null,
     cooldowns: {},
     activity: null,
+    blackout: null,
     pastVotes: [],
     accusations: {},
     adminTokenHashes: [adminTokenHash],

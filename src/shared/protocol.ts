@@ -28,6 +28,8 @@ const directionCommands = [
   z.object({ type: z.literal('clue.unlock'), id }),
   z.object({ type: z.literal('clue.withdraw'), id }),
   z.object({ type: z.literal('settings.save'), settings: settingsSchema }),
+  z.object({ type: z.literal('blackout.start'), text: z.string().max(LIMITS.blackoutText) }),
+  z.object({ type: z.literal('blackout.end') }),
 ] as const
 
 const voteCommands = [

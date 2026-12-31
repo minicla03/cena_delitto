@@ -92,6 +92,18 @@ describe('gioco in diretta', () => {
     expect(bruno.player.activity).toMatchObject({ kind: 'defense', characterId: 'cuoca' })
   })
 
+  it('una stanza creata prima del colpo di scena continua a funzionare', async () => {
+    const { code, admin, anna } = await table()
+    await runInDurableObject(stubOf(code), (_, state) => {
+      state.storage.sql.exec("UPDATE room SET json = json_remove(json, '$.blackout')")
+    })
+    await evictDurableObject(stubOf(code))
+    expect(await anna.command({ type: 'vote.request' })).toBeNull()
+    expect(anna.player.blackout).toBeNull()
+    expect(await admin.command({ type: 'blackout.start', text: 'Buio.' })).toBeNull()
+    await anna.until(() => anna.player.blackout?.text === 'Buio.')
+  })
+
   it('dopo il riposo del server stato e connessioni funzionano ancora', async () => {
     const { code, admin, anna } = await table()
     await evictDurableObject(stubOf(code))

@@ -2,6 +2,7 @@ import type { Command } from '../../../shared/protocol'
 import type { AdminView } from '../../../shared/views'
 import { ActControl } from '../../components/organisms/ActControl/ActControl'
 import { ActivityControl } from '../../components/organisms/ActivityControl/ActivityControl'
+import { BlackoutControl } from '../../components/organisms/BlackoutControl/BlackoutControl'
 import { ClueBoard } from '../../components/organisms/ClueBoard/ClueBoard'
 import { RevealPanel } from '../../components/organisms/RevealPanel/RevealPanel'
 import { StartGame } from '../../components/organisms/StartGame/StartGame'
@@ -41,6 +42,7 @@ export function Direction({ view, clockOffset, onCommand }: Props) {
         clockOffset={clockOffset}
         onCommand={onCommand}
       />
+      {!activity && <BlackoutControl code={view.code} text={view.blackout?.text ?? null} onCommand={onCommand} />}
       <ClueBoard
         clues={story.clues}
         characters={story.characters}

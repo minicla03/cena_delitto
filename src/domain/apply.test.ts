@@ -26,6 +26,8 @@ const ADMIN_COMMANDS: Command[] = [
   { type: 'clue.unlock', id: 'c1' },
   { type: 'clue.withdraw', id: 'c1' },
   { type: 'settings.save', settings: DEFAULT_SETTINGS },
+  { type: 'blackout.start', text: '' },
+  { type: 'blackout.end' },
   { type: 'vote.ignore' },
   { type: 'vote.start' },
   { type: 'defense.start' },

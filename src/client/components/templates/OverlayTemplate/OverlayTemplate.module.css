@@ -16,6 +16,12 @@
   background: var(--night);
 }
 
+/* Arriva di colpo. */
+.black {
+  background: #000;
+  animation: none;
+}
+
 .content {
   width: min(100%, var(--column));
   margin-inline: auto;

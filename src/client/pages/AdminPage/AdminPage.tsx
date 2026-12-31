@@ -4,6 +4,7 @@ import type { Story } from '../../../shared/story'
 import { storyFile } from '../../../shared/story-file'
 import type { AdminView } from '../../../shared/views'
 import { Button } from '../../components/atoms/Button/Button'
+import { Toggle } from '../../components/atoms/Toggle/Toggle'
 import { ConnectionBanner } from '../../components/molecules/ConnectionBanner/ConnectionBanner'
 import { TabBar } from '../../components/molecules/TabBar/TabBar'
 import { DeleteRoom } from '../../components/organisms/DeleteRoom/DeleteRoom'
@@ -15,7 +16,9 @@ import { StoryEditor } from '../../components/organisms/StoryEditor/StoryEditor'
 import { StoryTransfer } from '../../components/organisms/StoryTransfer/StoryTransfer'
 import { AdminTemplate } from '../../components/templates/AdminTemplate/AdminTemplate'
 import { MessageTemplate } from '../../components/templates/MessageTemplate/MessageTemplate'
+import { useCues } from '../../hooks/useCues'
 import { useRoom, type RoomState } from '../../hooks/useRoom'
+import { useSounds } from '../../hooks/useSounds'
 import { downloadJson, fileNameOf } from '../../services/download'
 import { clearSession } from '../../services/session'
 import { Direction } from './Direction'
@@ -52,12 +55,17 @@ export function AdminPage() {
   )
 }
 
+/** L'admin sente il tuono, utile se il computer è collegato alle casse. Gli indizi li sblocca da sé. */
+const NO_CLUES: string[] = []
+
 type Tab = 'direction' | 'players' | 'story' | 'room'
 
 function Desk({ room: { send, clockOffset }, view }: { room: RoomState<AdminView>; view: AdminView }) {
   const [tab, setTab] = useState<Tab>(view.phase === 'preparation' && view.story.characters.length === 0 ? 'story' : 'direction')
   const deleteRoom = useCallback(() => send({ type: 'room.delete' }), [send])
   const importStory = useCallback((story: Story) => send({ type: 'story.import', story }), [send])
+  const sound = useSounds()
+  useCues(view.blackout?.id ?? null, NO_CLUES, sound.play)
   const requester = view.players.find((player) => player.id === view.requestedBy)
 
   const select = (next: Tab) => {
@@ -99,6 +107,7 @@ function Desk({ room: { send, clockOffset }, view }: { room: RoomState<AdminView
       {tab === 'room' && (
         <div className={css.sections}>
           <RoomShare code={view.code} url={`${location.origin}/s/${view.code}`} />
+          <Toggle label="Suoni su questo dispositivo" checked={sound.enabled} onChange={sound.setEnabled} />
           <RoomSettings settings={view.settings} onCommand={send} />
           <DeleteRoom code={view.code} onDelete={deleteRoom} />
         </div>

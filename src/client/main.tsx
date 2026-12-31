@@ -7,6 +7,9 @@ import './design/base.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Router } from './router'
+import { listenForTouches } from './services/sound/sounds'
+
+listenForTouches()
 
 const root = document.getElementById('root')
 if (root) {

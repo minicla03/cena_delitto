@@ -1,5 +1,6 @@
 import type { DirectionCommand } from '../shared/protocol'
 import { settingsSchema } from '../shared/story'
+import { endBlackout, startBlackout } from './blackout'
 import { fail, ok, type Result } from './result'
 import type { Ctx, Room } from './room'
 
@@ -28,6 +29,12 @@ export function direct(room: Room, command: DirectionCommand, ctx: Ctx): Result 
       const { [command.id]: _withdrawn, ...unlocked } = room.unlocked
       return ok({ ...room, unlocked })
     }
+
+    case 'blackout.start':
+      return startBlackout(room, command.text, ctx)
+
+    case 'blackout.end':
+      return ok(endBlackout(room))
 
     case 'settings.save': {
       const settings = settingsSchema.safeParse(command.settings)

@@ -45,6 +45,14 @@ describe('SecretSheet', () => {
     expect(screen.getByText(/camino/)).toBeInTheDocument()
   })
 
+  it('avvisa ogni volta che il sigillo si rompe, non quando si copre', async () => {
+    const onOpen = vi.fn()
+    render(<SecretSheet playerName="Anna" sheet={sheet} onOpen={onOpen} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Rompi il sigillo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Copri la scheda' }))
+    expect(onOpen).toHaveBeenCalledOnce()
+  })
+
   it('non mostra sezioni vuote', async () => {
     render(<SecretSheet playerName="Anna" sheet={{ ...sheet, costume: '' }} />)
     await userEvent.click(screen.getByRole('button', { name: 'Rompi il sigillo' }))

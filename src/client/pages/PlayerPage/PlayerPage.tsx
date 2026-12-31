@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import type { Accusation } from '../../../shared/story'
 import type { PlayerView } from '../../../shared/views'
 import { Button } from '../../components/atoms/Button/Button'
+import { Toggle } from '../../components/atoms/Toggle/Toggle'
 import { ConnectionBanner } from '../../components/molecules/ConnectionBanner/ConnectionBanner'
 import { TabBar } from '../../components/molecules/TabBar/TabBar'
 import { ClueList } from '../../components/organisms/ClueList/ClueList'
@@ -14,8 +15,11 @@ import { VoteHistory } from '../../components/organisms/VoteHistory/VoteHistory'
 import { VoteRequestBar } from '../../components/organisms/VoteRequestBar/VoteRequestBar'
 import { MessageTemplate } from '../../components/templates/MessageTemplate/MessageTemplate'
 import { PlayerTemplate } from '../../components/templates/PlayerTemplate/PlayerTemplate'
+import { useCues } from '../../hooks/useCues'
 import { useRoom, type RoomState } from '../../hooks/useRoom'
 import { useSeen } from '../../hooks/useSeen'
+import { useSounds } from '../../hooks/useSounds'
+import { useTicking } from '../../hooks/useTicking'
 import { clearSession } from '../../services/session'
 import { PlayerOverlay } from './PlayerOverlay'
 import css from './PlayerPage.module.css'
@@ -71,6 +75,10 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
   const clues = useSeen(`cena:indizi:${view.code}`, clueIds)
   const votes = useSeen(`cena:voti:${view.code}`, voteIds)
 
+  const sound = useSounds()
+  useCues(view.blackout?.id ?? null, clueIds, sound.play)
+  useTicking(view.activity && 'endsAt' in view.activity ? view.activity.endsAt : null, clockOffset, sound.play)
+
   const select = (next: Tab) => {
     if (tab === 'clues' && next !== 'clues') clues.markSeen()
     setTab(next)
@@ -119,9 +127,10 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
         <div className={css.sections}>
           <StoryFeed title={view.title} intro={view.intro} acts={view.acts} />
           <VoteHistory votes={view.pastVotes} />
+          <Toggle label="Suoni" checked={sound.enabled} onChange={sound.setEnabled} />
         </div>
       )}
-      {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} />}
+      {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} onOpen={() => sound.play('seal')} />}
       {tab === 'clues' && <ClueList clues={view.clues} newIds={clues.unseen} />}
       {tab === 'suspects' && room.notes && (
         <SuspectNotebook characters={view.characters} notes={room.notes} onNote={saveNote} />

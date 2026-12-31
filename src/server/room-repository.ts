@@ -20,7 +20,10 @@ export class RoomRepository {
   load(): Room | null {
     if (!this.exists()) return null
     const [row] = this.sql.exec<{ json: string }>('SELECT json FROM room').toArray()
-    return row ? (JSON.parse(row.json) as Room) : null
+    if (!row) return null
+    // Le stanze salvate prima che esistesse il colpo di scena non hanno `blackout`.
+    const saved = JSON.parse(row.json) as Omit<Room, 'blackout'> & Partial<Pick<Room, 'blackout'>>
+    return { ...saved, blackout: saved.blackout ?? null }
   }
 
   save(room: Room): void {

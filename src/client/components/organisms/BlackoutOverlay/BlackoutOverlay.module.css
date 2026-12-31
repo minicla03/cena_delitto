@@ -1,0 +1,43 @@
+.scene {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 4.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
+/* Un solo lampo con una breve ripresa: più lampi al secondo sarebbero pericolosi per chi soffre di epilessia. */
+.flash {
+  position: fixed;
+  inset: 0;
+  background: #e9eef5;
+  opacity: 0;
+  pointer-events: none;
+  animation: flash 1.1s ease-out;
+}
+
+.text {
+  position: relative;
+  font: clamp(2.25rem, 11vw, 3.5rem) / 1.15 var(--font-title);
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-wrap;
+  animation: surface 1.8s 1.6s ease-out backwards;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.95;
+  }
+  22% {
+    opacity: 0.12;
+  }
+  34% {
+    opacity: 0.45;
+  }
+}
+
+@keyframes surface {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}

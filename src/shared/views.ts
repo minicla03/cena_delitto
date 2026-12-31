@@ -27,6 +27,12 @@ export type PlayerActivity =
   | { kind: 'accusation'; endsAt: number; duration: number; mine: Accusation | null }
   | { kind: 'awaitingReveal' }
 
+/** Le luci sono spente su tutti i telefoni. */
+export interface BlackoutView {
+  id: string
+  text: string
+}
+
 export interface Outcome {
   solution: string
   guiltyIds: string[]
@@ -46,6 +52,7 @@ export interface PlayerView {
   clues: SeenClue[]
   request: { state: 'available' | 'pending' | 'cooldown' | 'unavailable'; until: number | null }
   activity: PlayerActivity | null
+  blackout: BlackoutView | null
   pastVotes: VoteResult[]
   outcome: Outcome | null
 }
@@ -81,6 +88,7 @@ export interface AdminView {
   unlocked: Record<string, number>
   requestedBy: string | null
   activity: AdminActivity | null
+  blackout: BlackoutView | null
   pastVotes: VoteResult[]
   outcome: Outcome | null
 }

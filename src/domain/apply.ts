@@ -1,5 +1,6 @@
 import { PLAYER_COMMANDS, type Command } from '../shared/protocol'
 import { accuse, expireAccusation, settleAccusation } from './accusation'
+import { expireBlackout, settleBlackout } from './blackout'
 import { direct } from './direction'
 import { fail, ok, type Result } from './result'
 import type { Actor, Ctx, Room } from './room'
@@ -12,12 +13,12 @@ export function applyCommand(room: Room, actor: Actor, command: Command, ctx: Ct
   if (!isAllowed(room, actor, command)) return fail('not_allowed')
   const result = dispatch(room, actor, command, ctx)
   if (!result.ok) return result
-  return ok({ ...settleAccusation(settleVote(result.room, ctx)), updatedAt: ctx.now })
+  return ok({ ...settleBlackout(settleAccusation(settleVote(result.room, ctx))), updatedAt: ctx.now })
 }
 
 /** Applica lo scadere del tempo. Se non cambia nulla restituisce la stessa stanza. */
 export function expire(room: Room, ctx: Ctx): Room {
-  return expireAccusation(expireVote(room, ctx), ctx.now)
+  return expireBlackout(expireAccusation(expireVote(room, ctx), ctx.now), ctx.now)
 }
 
 /** Una stanza dimenticata non resta sul server per sempre. */
@@ -28,6 +29,8 @@ export function abandonedAt(room: Room): number {
 }
 
 export function nextDeadline(room: Room): number | null {
+  // Buio e attività a tempo non convivono: vedi `settleBlackout`.
+  if (room.blackout) return room.blackout.endsAt
   return room.activity && 'endsAt' in room.activity ? room.activity.endsAt : null
 }
 
@@ -61,6 +64,8 @@ function dispatch(room: Room, actor: Actor, command: Command, ctx: Ctx): Result 
     case 'clue.unlock':
     case 'clue.withdraw':
     case 'settings.save':
+    case 'blackout.start':
+    case 'blackout.end':
       return direct(room, command, ctx)
 
     case 'vote.request':

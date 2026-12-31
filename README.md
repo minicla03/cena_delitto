@@ -10,9 +10,12 @@ Web app per giocare una cena con delitto. Chi organizza prepara la storia e diri
 4. **Assegna i personaggi** dalla sezione Giocatori, man mano che gli amici entrano.
 5. **Dirigi** dalla sezione Regia: distribuisci le buste, inizia la serata, passa da un atto all'altro e sblocca gli indizi.
 6. **Votazioni.** Un giocatore può chiederne una in qualunque momento e tu decidi se avviarla. Il più votato si difende a tempo, poi il gioco continua: nessuno viene eliminato.
-7. **Finale.** Avvia l'accusa finale, aspetta le risposte e rivela la soluzione a tutti.
+7. **Colpo di scena.** Dalla Regia puoi spegnere le luci: lampo, tuono e schermo nero con la tua frase su tutti i telefoni, finché non riaccendi. Al buio prepara l'atto o l'indizio successivo.
+8. **Finale.** Avvia l'accusa finale, aspetta le risposte e rivela la soluzione a tutti.
 
 In fondo alla sezione Storia puoi scaricare una copia della storia e caricarla in un'altra stanza. Fallo prima della serata: una stanza ferma da 90 giorni viene cancellata.
+
+I suoni si spengono in fondo alla sezione Storia per i giocatori, nella sezione Stanza per te.
 
 Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu rientri nella regia da qualunque dispositivo con la password.
 
@@ -65,5 +68,7 @@ npx wrangler login
 npm run deploy
 npx wrangler secret put ORGANIZER_PASSWORD
 ```
+
+Se colleghi il repository a Cloudflare perché pubblichi da solo a ogni aggiornamento di `main`, in Settings → Build imposta `npm run build` come comando di build: la cartella `dist` non è nel repository.
 
 Finché la password non è impostata, nessuno può creare stanze. Usane una lunga: chi la conosce può entrare nella regia di ogni stanza.

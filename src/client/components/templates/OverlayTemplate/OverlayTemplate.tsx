@@ -4,7 +4,7 @@ import css from './OverlayTemplate.module.css'
 interface Props {
   /** Nome della schermata, per i lettori di schermo. */
   label: string
-  tone: 'wax' | 'night'
+  tone: 'wax' | 'night' | 'black'
   children: ReactNode
 }
 
