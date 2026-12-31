@@ -1,3 +1,4 @@
+import type { Notebook } from '../../../shared/notebook'
 import type { VoteResult } from '../../../shared/protocol'
 import type { Accusation } from '../../../shared/story'
 import type { PlayerView } from '../../../shared/views'
@@ -12,6 +13,7 @@ import { OverlayTemplate } from '../../components/templates/OverlayTemplate/Over
 interface Props {
   view: PlayerView
   clockOffset: number
+  notes: Notebook
   /** L'ultimo risultato, se non è ancora stato visto. */
   unseenVote: VoteResult | null
   onVoteSeen(): void
@@ -27,7 +29,7 @@ interface Props {
  * Voto e accusa hanno una chiave che cambia a ogni nuovo giro e a ogni cambio di personaggio:
  * un telefono rimasto fermo non deve mostrare una scelta che al server non risulta.
  */
-export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
+export function PlayerOverlay({ view, clockOffset, notes, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
   const { activity, characters } = view
   const myCharacterId = view.me.sheet?.id ?? null
 
@@ -41,14 +43,14 @@ export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVot
   if (activity?.kind === 'vote')
     return (
       <OverlayTemplate key={`vote-${activity.endsAt}-${myCharacterId}`} label="Votazione" tone="wax">
-        <VoteOverlay {...{ activity, characters, myCharacterId, clockOffset, onVote }} />
+        <VoteOverlay {...{ activity, characters, myCharacterId, notes, clockOffset, onVote }} />
       </OverlayTemplate>
     )
 
   if (activity?.kind === 'accusation')
     return (
       <OverlayTemplate key={`accusation-${activity.endsAt}-${myCharacterId}`} label="Accusa finale" tone="wax">
-        <AccusationOverlay {...{ activity, characters, myCharacterId, clockOffset }} onSubmit={onAccuse} />
+        <AccusationOverlay {...{ activity, characters, myCharacterId, notes, clockOffset }} onSubmit={onAccuse} />
       </OverlayTemplate>
     )
 

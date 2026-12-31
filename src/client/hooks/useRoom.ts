@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { changeNote, type Notebook, type NoteChange } from '../../shared/notebook'
 import type { RoomCommand } from '../../shared/protocol'
 import type { AdminView, PlayerView } from '../../shared/views'
 import { AppError } from '../errors'
@@ -16,17 +17,17 @@ export interface RoomState<V> {
   /** Scarto tra l'orologio del server e quello del telefono. */
   clockOffset: number
   /** Null finché non arrivano dal server. */
-  notes: Record<string, string> | null
+  notes: Notebook | null
   status: ConnectionStatus
   send(command: RoomCommand): Promise<void>
-  saveNote(characterId: string, text: string): void
+  saveNote(characterId: string, change: NoteChange): void
 }
 
 /** Collega una pagina alla stanza, con la sessione salvata su questo dispositivo. */
 export function useRoom<R extends Role>(code: string, role: R): RoomState<Views[R]> {
   const [token] = useState(() => loadSession(code, role))
   const [received, setReceived] = useState<{ view: Views[R]; clockOffset: number } | null>(null)
-  const [notes, setNotes] = useState<Record<string, string> | null>(null)
+  const [notes, setNotes] = useState<Notebook | null>(null)
   const [status, setStatus] = useState<ConnectionStatus>(token ? 'connecting' : 'denied')
   const connection = useRef<RoomConnection>(null)
 
@@ -46,9 +47,9 @@ export function useRoom<R extends Role>(code: string, role: R): RoomState<Views[
     (command: RoomCommand) => connection.current?.send(command) ?? Promise.reject(new AppError('offline')),
     [],
   )
-  const saveNote = useCallback((characterId: string, text: string) => {
-    setNotes((mine) => ({ ...mine, [characterId]: text }))
-    connection.current?.sendNote(characterId, text)
+  const saveNote = useCallback((characterId: string, change: NoteChange) => {
+    setNotes((mine) => ({ ...mine, [characterId]: changeNote(mine?.[characterId], change) }))
+    connection.current?.sendNote(characterId, change)
   }, [])
 
   return { view: received?.view ?? null, clockOffset: received?.clockOffset ?? 0, notes, status, send, saveNote }

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import type { Notebook } from '../../../../shared/notebook'
 import type { Accusation } from '../../../../shared/story'
 import type { PlayerActivity, PublicCharacter } from '../../../../shared/views'
 import { useSubmit } from '../../../hooks/useSubmit'
@@ -7,6 +8,7 @@ import { TextArea } from '../../atoms/TextArea/TextArea'
 import { ChoiceList } from '../../molecules/ChoiceList/ChoiceList'
 import { ErrorText } from '../../molecules/ErrorText/ErrorText'
 import { TimedHeader } from '../../molecules/TimedHeader/TimedHeader'
+import { NotebookRecap } from '../NotebookRecap/NotebookRecap'
 import { suspectOptions } from '../suspect-options'
 import stack from '../stack.module.css'
 
@@ -14,13 +16,14 @@ interface Props {
   activity: Extract<PlayerActivity, { kind: 'accusation' }>
   characters: PublicCharacter[]
   myCharacterId: string | null
+  notes: Notebook
   clockOffset: number
   onSubmit(accusation: Accusation): Promise<void>
 }
 
 const SAVE_AFTER_MS = 600
 
-export function AccusationOverlay({ activity, characters, myCharacterId, clockOffset, onSubmit }: Props) {
+export function AccusationOverlay({ activity, characters, myCharacterId, notes, clockOffset, onSubmit }: Props) {
   const { mine } = activity
   const [form, setForm] = useState({
     characterId: mine?.characterId ?? null,
@@ -101,10 +104,11 @@ export function AccusationOverlay({ activity, characters, myCharacterId, clockOf
       <ChoiceList
         legend="Chi è il colpevole?"
         onWax
-        options={suspectOptions(characters, myCharacterId)}
+        options={suspectOptions(characters, myCharacterId, notes)}
         value={characterId}
         onChange={(id) => change({ characterId: id })}
       />
+      <NotebookRecap characters={characters} notes={notes} />
       <TextArea label="Movente" value={motive} onChange={(text) => change({ motive: text })} maxLength={10_000} placeholder="Facoltativo" />
       <TextArea label="Arma" value={weapon} onChange={(text) => change({ weapon: text })} maxLength={10_000} placeholder="Facoltativa" />
       <ErrorText>{error}</ErrorText>

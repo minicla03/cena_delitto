@@ -3,6 +3,7 @@ import { abandonedAt, applyCommand, expire, nextDeadline } from '../domain/apply
 import { createRoom, type Actor, type Ctx, type Room } from '../domain/room'
 import { addPlayer } from '../domain/roster'
 import { adminView, playerView } from '../domain/views'
+import { FREE_PAGE, type NoteChange } from '../shared/notebook'
 import { clientMessageSchema, CLOSE, roomCommandSchema, type ErrorCode, type ServerMessage } from '../shared/protocol'
 import { hashToken, newRejoinCode, newToken } from './credentials'
 import { RoomRepository } from './room-repository'
@@ -98,7 +99,7 @@ export class RoomObject extends DurableObject<Env> {
     }
     if (message?.type === 'command') await this.execute(socket, actor, message.id, message.command)
     if (message?.type === 'note' && actor.role === 'player') {
-      this.note(actor.playerId, message.characterId, message.text)
+      this.note(actor.playerId, message.characterId, message)
       send(socket, { type: 'ack', id: message.id })
     }
   }
@@ -149,10 +150,10 @@ export class RoomObject extends DurableObject<Env> {
     send(socket, { type: 'ack', id })
   }
 
-  private note(playerId: string, characterId: string, text: string): void {
-    const room = this.rooms.load()
-    if (room?.story.characters.some((character) => character.id === characterId))
-      this.rooms.saveNote(playerId, characterId, text)
+  private note(playerId: string, characterId: string, change: NoteChange): void {
+    const characters = this.rooms.load()?.story.characters
+    if (characters && (characterId === FREE_PAGE || characters.some((character) => character.id === characterId)))
+      this.rooms.saveNote(playerId, characterId, change)
   }
 
   // Stato

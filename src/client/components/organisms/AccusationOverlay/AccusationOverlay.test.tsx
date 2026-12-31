@@ -1,10 +1,11 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { FREE_PAGE } from '../../../../shared/notebook'
 import { AccusationOverlay } from './AccusationOverlay'
 
 const character = (id: string) => ({ id, name: id, publicInfo: '', accusable: true, playerName: null })
 const activity = { kind: 'accusation', endsAt: 180_000, duration: 180, mine: null } as const
-const props = { characters: [character('Conte'), character('Cuoca')], myCharacterId: 'Conte', clockOffset: -Date.now() }
+const props = { characters: [character('Conte'), character('Cuoca')], myCharacterId: 'Conte', clockOffset: -Date.now(), notes: {} }
 
 describe('AccusationOverlay', () => {
   it('conferma l’accusa anche senza movente e arma', async () => {
@@ -59,6 +60,20 @@ describe('AccusationOverlay', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Conferma' }))
     expect(screen.queryByText('Accusa confermata')).toBeNull()
     expect(screen.getByRole('button', { name: 'Conferma' })).toBeEnabled()
+  })
+
+  it('permette di rileggere gli appunti mentre si accusa', () => {
+    const notes = { Cuoca: { text: 'mente sul vino', mark: null }, [FREE_PAGE]: { text: 'è il veleno', mark: null }, Conte: { text: '', mark: null } }
+    render(<AccusationOverlay {...props} notes={notes} activity={activity} onSubmit={vi.fn()} />)
+    const recap = screen.getByText('Rileggi il tuo taccuino').closest('details')!
+    expect(recap).toHaveTextContent('mente sul vino')
+    expect(recap).toHaveTextContent('è il veleno')
+    expect(recap).not.toHaveTextContent('Conte')
+  })
+
+  it('senza appunti non propone di rileggerli', () => {
+    render(<AccusationOverlay {...props} activity={activity} onSubmit={vi.fn()} />)
+    expect(screen.queryByText('Rileggi il tuo taccuino')).toBeNull()
   })
 
   it('dopo la conferma mostra l’accusa e permette di cambiarla', async () => {

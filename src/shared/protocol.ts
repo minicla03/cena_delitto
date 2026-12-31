@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { MARKS, type Notebook, type NoteChange } from './notebook'
 import { accusationSchema, actSchema, characterSchema, clueSchema, LIMITS, settingsSchema, storySchema } from './story'
 import type { AdminView, PlayerView } from './views'
 
@@ -100,17 +101,24 @@ export type RoomCommand = z.infer<typeof roomCommandSchema>
 export const clientMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string().max(200) }),
   z.object({ type: z.literal('command'), id, command: z.unknown() }),
-  z.object({ type: z.literal('note'), id, characterId: id, text: z.string().max(LIMITS.note) }),
+  z.object({
+    type: z.literal('note'),
+    id,
+    /** Vuoto per la pagina libera, vedi `FREE_PAGE`. */
+    characterId: z.string().max(64),
+    text: z.string().max(LIMITS.note).optional(),
+    mark: z.enum(MARKS).nullable().optional(),
+  }),
 ])
 
 export type ClientMessage =
   | { type: 'hello'; token: string }
   | { type: 'command'; id: string; command: RoomCommand }
-  | { type: 'note'; id: string; characterId: string; text: string }
+  | ({ type: 'note'; id: string; characterId: string } & NoteChange)
 
 export type ServerMessage =
   | { type: 'view'; view: PlayerView | AdminView }
-  | { type: 'notes'; notes: Record<string, string> }
+  | { type: 'notes'; notes: Notebook }
   | { type: 'ack'; id: string }
   | { type: 'reject'; id: string; error: ErrorCode }
 

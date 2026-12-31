@@ -145,8 +145,8 @@ describe('RoomConnection', () => {
 
   it('gli appunti scritti senza rete partono al ritorno, solo l’ultima versione', () => {
     const { connection } = connect()
-    connection.sendNote('cuoca', 'uno')
-    connection.sendNote('cuoca', 'due')
+    connection.sendNote('cuoca', { text: 'uno' })
+    connection.sendNote('cuoca', { text: 'due' })
     last().open()
     expect(last().sent).toHaveLength(1)
     last().receive(VIEW)
@@ -155,13 +155,24 @@ describe('RoomConnection', () => {
     ])
   })
 
+  it('un sospetto segnato senza rete non cancella il testo in attesa', () => {
+    const { connection } = connect()
+    connection.sendNote('cuoca', { text: 'mente' })
+    connection.sendNote('cuoca', { mark: 'suspect' })
+    last().open()
+    last().receive(VIEW)
+    expect(last().sent.slice(1).map((s) => JSON.parse(s) as unknown)).toEqual([
+      { type: 'note', id: expect.any(String), characterId: 'cuoca', text: 'mente', mark: 'suspect' },
+    ])
+  })
+
   it('un appunto non confermato riparte al ritorno, uno confermato no', () => {
     const { connection } = connect()
     last().open()
     last().receive(VIEW)
-    connection.sendNote('conte', 'arrivato')
+    connection.sendNote('conte', { text: 'arrivato' })
     last().receive({ type: 'ack', id: (JSON.parse(last().sent.at(-1)!) as { id: string }).id })
-    connection.sendNote('cuoca', 'perso')
+    connection.sendNote('cuoca', { text: 'perso' })
     last().close(1006)
     vi.advanceTimersByTime(1000)
     last().open()
@@ -175,7 +186,7 @@ describe('RoomConnection', () => {
     last().receive(VIEW)
     const vote = expect(connection.send({ type: 'vote.cast', characterId: 'cuoca' })).rejects.toMatchObject({ code: 'offline' })
     vi.advanceTimersByTime(4000)
-    connection.sendNote('cuoca', 'testo')
+    connection.sendNote('cuoca', { text: 'testo' })
     vi.advanceTimersByTime(1000)
     await vote
   })

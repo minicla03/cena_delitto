@@ -1,0 +1,30 @@
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5rem, 1fr));
+  overflow: hidden;
+  border: 1.5px solid var(--field-line);
+  border-radius: var(--radius);
+}
+
+.picker button {
+  min-height: var(--touch);
+  padding: 0 0.25rem;
+  border: 0;
+  background: var(--field);
+  color: var(--mist);
+  font-size: var(--text-small);
+}
+
+.picker button + button {
+  border-left: 1.5px solid var(--field-line);
+}
+
+.picker button[aria-pressed='true'] {
+  background: var(--brass);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.picker button:focus-visible {
+  outline-offset: -4px;
+}

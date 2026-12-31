@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Notebook } from '../../../../shared/notebook'
 import type { PlayerActivity, PublicCharacter } from '../../../../shared/views'
 import { errorMessage } from '../../../errors'
 import { ChoiceList } from '../../molecules/ChoiceList/ChoiceList'
@@ -11,11 +12,12 @@ interface Props {
   activity: Extract<PlayerActivity, { kind: 'vote' }>
   characters: PublicCharacter[]
   myCharacterId: string | null
+  notes: Notebook
   clockOffset: number
   onVote(characterId: string): Promise<void>
 }
 
-export function VoteOverlay({ activity, characters, myCharacterId, clockOffset, onVote }: Props) {
+export function VoteOverlay({ activity, characters, myCharacterId, notes, clockOffset, onVote }: Props) {
   // La scelta si vede subito; appena il server risponde fa fede quella registrata.
   const [picked, setPicked] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -48,7 +50,7 @@ export function VoteOverlay({ activity, characters, myCharacterId, clockOffset, 
           <ChoiceList
             legend="Chi accusi?"
             onWax
-            options={suspectOptions(characters, myCharacterId)}
+            options={suspectOptions(characters, myCharacterId, notes)}
             value={picked ?? activity.myChoice}
             onChange={(id) => void choose(id)}
           />

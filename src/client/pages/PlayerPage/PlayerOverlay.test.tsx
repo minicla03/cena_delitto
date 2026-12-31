@@ -9,7 +9,7 @@ const later = Date.now() + 60_000
 function screenOf(activity: PlayerActivity, mine = 'Conte') {
   const view = { activity, blackout: null, characters: ['Conte', 'Cuoca', 'Medico'].map(character), me: { sheet: { id: mine } } } as unknown as PlayerView
   const send = () => Promise.resolve()
-  return <div>{PlayerOverlay({ view, clockOffset: 0, unseenVote: null, onVoteSeen: () => undefined, onVote: send, onAccuse: send })}</div>
+  return <div>{PlayerOverlay({ view, clockOffset: 0, notes: {}, unseenVote: null, onVoteSeen: () => undefined, onVote: send, onAccuse: send })}</div>
 }
 const vote = (endsAt: number, myChoice: string | null = null): PlayerActivity =>
   ({ kind: 'vote', endsAt, duration: 60, myChoice, votesCast: 0, voters: 3 })
@@ -21,7 +21,7 @@ describe('PlayerOverlay', () => {
   it('il buio copre ogni altra cosa, risultati compresi', () => {
     const view = { activity: null, blackout: { id: 'b1', text: 'Qualcuno grida.' }, characters: [], me: { sheet: null } } as unknown as PlayerView
     const result = { id: 'v', closedAt: 0, tally: [], abstained: 0, topIds: [] }
-    render(<div>{PlayerOverlay({ view, clockOffset: 0, unseenVote: result, onVoteSeen: vi.fn(), onVote: vi.fn(), onAccuse: vi.fn() })}</div>)
+    render(<div>{PlayerOverlay({ view, clockOffset: 0, notes: {}, unseenVote: result, onVoteSeen: vi.fn(), onVote: vi.fn(), onAccuse: vi.fn() })}</div>)
     expect(screen.getByRole('dialog', { name: 'Le luci sono spente' })).toHaveTextContent('Qualcuno grida.')
   })
 

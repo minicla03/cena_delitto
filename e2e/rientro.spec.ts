@@ -12,26 +12,29 @@ test('ricaricare, perdere la rete e cambiare telefono non fa perdere nulla', asy
   await start(admin)
 
   await test.step('gli appunti si ritrovano da un altro telefono', async () => {
-    await section(anna.page, 'Sospettati')
+    await section(anna.page, 'Taccuino')
     await anna.page.getByLabel('I tuoi appunti su Cuoca').fill('mente sul vino')
+    await anna.page.getByRole('group', { name: 'Per te Cuoca è' }).getByRole('button', { name: 'Colpevole' }).click()
     await section(anna.page, 'Storia')
     const other = await openPage(await browser.newContext())
     await other.goto(`/s/${code}`)
     await other.getByRole('button', { name: 'Sono già entrato, ho un codice' }).click()
     await other.getByLabel('Codice di rientro').fill(anna.rejoinCode)
     await other.getByRole('button', { name: 'Rientra' }).click()
-    await section(other, 'Sospettati')
+    await section(other, 'Taccuino')
     await expect(other.getByLabel('I tuoi appunti su Cuoca')).toHaveValue('mente sul vino')
+    await expect(other.getByRole('group', { name: 'Per te Cuoca è' }).getByRole('button', { name: 'Colpevole' })).toHaveAttribute('aria-pressed', 'true')
     await other.context().close()
   })
 
   await test.step('ricaricare durante il voto conserva scelta e tempo', async () => {
     await admin.getByRole('button', { name: 'Avvia una votazione' }).click()
+    await expect(anna.page.getByText('per te: colpevole')).toBeVisible()
     await vote(anna, 'Cuoca')
     await expect(anna.page.getByText('Hanno votato 1 su 2')).toBeVisible()
     await anna.page.waitForTimeout(1500)
     await anna.page.reload()
-    await expect(anna.page.getByRole('radio', { name: 'Cuoca' })).toBeChecked()
+    await expect(anna.page.getByRole('radio', { name: /Cuoca/ })).toBeChecked()
     await expect(anna.page.getByRole('timer')).toHaveText(/^0:5\d$/)
   })
 

@@ -58,7 +58,7 @@ function Leave({ code }: { code: string }) {
   return <Navigate to={`/s/${code}`} replace />
 }
 
-type Tab = 'outcome' | 'story' | 'character' | 'clues' | 'suspects'
+type Tab = 'outcome' | 'story' | 'character' | 'clues' | 'notebook'
 
 function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView }) {
   const { send, saveNote, clockOffset } = room
@@ -109,13 +109,14 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
             { id: 'story', label: 'Storia' },
             { id: 'character', label: 'Personaggio' },
             { id: 'clues', label: 'Indizi', count: tab === 'clues' ? 0 : clues.unseen.size },
-            { id: 'suspects', label: 'Sospettati' },
+            { id: 'notebook', label: 'Taccuino' },
           ]}
         />
       }
       overlay={PlayerOverlay({
         view,
         clockOffset,
+        notes: room.notes ?? {},
         unseenVote: lastVote && votes.unseen.has(lastVote.id) ? lastVote : null,
         onVoteSeen: votes.markSeen,
         onVote: castVote,
@@ -132,8 +133,13 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
       )}
       {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} onOpen={() => sound.playOnTouch('seal')} />}
       {tab === 'clues' && <ClueList clues={view.clues} newIds={clues.unseen} />}
-      {tab === 'suspects' && room.notes && (
-        <SuspectNotebook characters={view.characters} notes={room.notes} onNote={saveNote} />
+      {tab === 'notebook' && room.notes && (
+        <SuspectNotebook
+          characters={view.characters}
+          myCharacterId={view.me.sheet?.id ?? null}
+          notes={room.notes}
+          onNote={saveNote}
+        />
       )}
     </PlayerTemplate>
   )

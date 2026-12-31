@@ -1,3 +1,4 @@
+import type { Notebook, NoteChange } from '../../shared/notebook'
 import { CLOSE, type ClientMessage, type RoomCommand, type ServerMessage } from '../../shared/protocol'
 import type { AdminView, PlayerView } from '../../shared/views'
 import { AppError } from '../errors'
@@ -6,7 +7,7 @@ export type ConnectionStatus = 'connecting' | 'online' | 'offline' | 'denied' | 
 
 export interface ConnectionEvents {
   onView(view: PlayerView | AdminView): void
-  onNotes(notes: Record<string, string>): void
+  onNotes(notes: Notebook): void
   onStatus(status: ConnectionStatus): void
 }
 
@@ -37,8 +38,8 @@ export class RoomConnection {
   private retries = 0
   private lastId = 0
   private readonly pending = new Map<string, Pending>()
-  /** Personaggio → ultimo appunto non ancora confermato dal server. */
-  private readonly unsavedNotes = new Map<string, { id: string; text: string }>()
+  /** Personaggio → ciò che è cambiato e non è ancora confermato dal server. */
+  private readonly unsavedNotes = new Map<string, { id: string; change: NoteChange }>()
   private retryTimer?: ReturnType<typeof setTimeout>
   private pingTimer?: ReturnType<typeof setTimeout>
   private answerTimer?: ReturnType<typeof setTimeout>
@@ -77,11 +78,12 @@ export class RoomConnection {
   }
 
   /** Gli appunti sono personali: finché il server non li conferma ripartono a ogni ritorno della rete. */
-  sendNote(characterId: string, text: string): void {
+  sendNote(characterId: string, latest: NoteChange): void {
     const id = String(++this.lastId)
-    this.unsavedNotes.set(characterId, { id, text })
+    const change = { ...this.unsavedNotes.get(characterId)?.change, ...latest }
+    this.unsavedNotes.set(characterId, { id, change })
     if (!this.online) return
-    this.transmit({ type: 'note', id, characterId, text })
+    this.transmit({ type: 'note', id, characterId, ...change })
     this.expectAnswer(ANSWER_ON_SEND_MS)
   }
 
@@ -128,7 +130,7 @@ export class RoomConnection {
     this.online = true
     this.retries = 0
     this.events.onStatus('online')
-    for (const [characterId, { text }] of [...this.unsavedNotes]) this.sendNote(characterId, text)
+    for (const [characterId, { change }] of [...this.unsavedNotes]) this.sendNote(characterId, change)
   }
 
   private lost(code: number): void {

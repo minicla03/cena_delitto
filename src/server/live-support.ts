@@ -1,5 +1,6 @@
 import { exports } from 'cloudflare:workers'
 import type { ClientMessage, Command, ServerMessage } from '../shared/protocol'
+import type { Notebook } from '../shared/notebook'
 import type { AdminView, PlayerView } from '../shared/views'
 
 /** Un telefono collegato alla stanza, per i test. */
@@ -63,7 +64,7 @@ export class Phone {
     return view
   }
 
-  get notes(): Record<string, string> | undefined {
+  get notes(): Notebook | undefined {
     return this.received.flatMap((m) => (m.type === 'notes' ? [m.notes] : [])).at(-1)
   }
 

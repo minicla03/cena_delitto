@@ -1,5 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test'
+import { FREE_PAGE } from '../shared/notebook'
 import type { Character } from '../shared/story'
 import { Phone } from './live-support'
 import { call, join, newRoom } from './test-support'
@@ -133,7 +134,7 @@ describe('appunti', () => {
     const { token } = (await res.json()) as { token: string }
     const second = await Phone.connect(code, token)
     await second.until(() => second.notes)
-    expect(second.notes).toEqual({ cuoca: 'mente sul vino' })
+    expect(second.notes).toEqual({ cuoca: { text: 'mente sul vino', mark: null } })
     for (const other of [admin, bruno]) expect(JSON.stringify(other.received)).not.toContain('mente sul vino')
   })
 
@@ -150,7 +151,47 @@ describe('appunti', () => {
     await anna.command({ type: 'vote.request' })
     const second = await Phone.connect(code, joined.anna.token)
     await second.until(() => second.notes)
-    expect(second.notes).toEqual({ cuoca: 'breve' })
+    expect(second.notes).toEqual({ cuoca: { text: 'breve', mark: null } })
+  })
+
+  it('sospetto e testo si salvano ciascuno per conto proprio, e il sospetto si toglie', async () => {
+    const { code, anna, joined } = await table()
+    anna.send({ type: 'note', id: 'n1', characterId: 'cuoca', text: 'mente' })
+    anna.send({ type: 'note', id: 'n2', characterId: 'cuoca', mark: 'suspect' })
+    anna.send({ type: 'note', id: 'n3', characterId: 'conte', mark: 'innocent' })
+    anna.send({ type: 'note', id: 'n4', characterId: 'conte', mark: null })
+    await anna.until(() => anna.received.some((m) => m.type === 'ack' && m.id === 'n4'))
+    const second = await Phone.connect(code, joined.anna.token)
+    await second.until(() => second.notes)
+    expect(second.notes).toEqual({ cuoca: { text: 'mente', mark: 'suspect' }, conte: { text: '', mark: null } })
+  })
+
+  it('la pagina libera si salva, un personaggio inesistente no', async () => {
+    const { code, anna, joined } = await table()
+    anna.send({ type: 'note', id: 'n1', characterId: FREE_PAGE, text: 'è stato il vino' })
+    anna.send({ type: 'note', id: 'n2', characterId: 'fantasma', text: 'buh' })
+    await anna.until(() => anna.received.some((m) => m.type === 'ack' && m.id === 'n2'))
+    const second = await Phone.connect(code, joined.anna.token)
+    await second.until(() => second.notes)
+    expect(second.notes).toEqual({ [FREE_PAGE]: { text: 'è stato il vino', mark: null } })
+  })
+
+  it('una stanza creata prima dei sospetti conserva gli appunti e ne accetta di nuovi', async () => {
+    const { code, anna, joined } = await table()
+    anna.send({ type: 'note', id: 'n1', characterId: 'cuoca', text: 'mente' })
+    await anna.until(() => anna.received.some((m) => m.type === 'ack' && m.id === 'n1'))
+    await runInDurableObject(stubOf(code), (_, state) => {
+      state.storage.sql.exec('ALTER TABLE notes DROP COLUMN mark')
+    })
+    await evictDurableObject(stubOf(code))
+    const second = await Phone.connect(code, joined.anna.token)
+    await second.until(() => second.notes)
+    expect(second.notes).toEqual({ cuoca: { text: 'mente', mark: null } })
+    second.send({ type: 'note', id: 'n2', characterId: 'cuoca', mark: 'doubt' })
+    await second.until(() => second.received.some((m) => m.type === 'ack' && m.id === 'n2'))
+    const third = await Phone.connect(code, joined.anna.token)
+    await third.until(() => third.notes)
+    expect(third.notes).toEqual({ cuoca: { text: 'mente', mark: 'doubt' } })
   })
 })
 
