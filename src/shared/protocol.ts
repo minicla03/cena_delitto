@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { accusationSchema, actSchema, characterSchema, clueSchema, settingsSchema, storySchema } from './story'
+import { accusationSchema, actSchema, characterSchema, clueSchema, LIMITS, settingsSchema, storySchema } from './story'
+import type { AdminView, PlayerView } from './views'
 
 const id = z.string().min(1).max(64)
 
@@ -88,3 +89,27 @@ export interface VoteResult {
   abstained: number
   topIds: string[]
 }
+
+/** Oltre ai comandi di gioco, l'admin può eliminare la stanza: lo gestisce il server. */
+export const roomCommandSchema = z.union([z.object({ type: z.literal('room.delete') }), commandSchema])
+export type RoomCommand = z.infer<typeof roomCommandSchema>
+
+export const clientMessageSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('hello'), token: z.string().max(200) }),
+  z.object({ type: z.literal('command'), id, command: z.unknown() }),
+  z.object({ type: z.literal('note'), characterId: id, text: z.string().max(LIMITS.note) }),
+])
+
+export type ClientMessage =
+  | { type: 'hello'; token: string }
+  | { type: 'command'; id: string; command: RoomCommand }
+  | { type: 'note'; characterId: string; text: string }
+
+export type ServerMessage =
+  | { type: 'view'; view: PlayerView | AdminView }
+  | { type: 'notes'; notes: Record<string, string> }
+  | { type: 'ack'; id: string }
+  | { type: 'reject'; id: string; error: ErrorCode }
+
+/** Motivi di chiusura dopo i quali non ha senso ricollegarsi. */
+export const CLOSE = { denied: 4401, removed: 4403, deleted: 4410 } as const
