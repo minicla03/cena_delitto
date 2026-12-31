@@ -1,0 +1,130 @@
+import { useCallback, useMemo, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router'
+import type { Accusation } from '../../../shared/story'
+import type { PlayerView } from '../../../shared/views'
+import { Button } from '../../components/atoms/Button/Button'
+import { ConnectionBanner } from '../../components/molecules/ConnectionBanner/ConnectionBanner'
+import { TabBar } from '../../components/molecules/TabBar/TabBar'
+import { ClueList } from '../../components/organisms/ClueList/ClueList'
+import { RevealPanel } from '../../components/organisms/RevealPanel/RevealPanel'
+import { SecretSheet } from '../../components/organisms/SecretSheet/SecretSheet'
+import { StoryFeed } from '../../components/organisms/StoryFeed/StoryFeed'
+import { SuspectNotebook } from '../../components/organisms/SuspectNotebook/SuspectNotebook'
+import { VoteHistory } from '../../components/organisms/VoteHistory/VoteHistory'
+import { VoteRequestBar } from '../../components/organisms/VoteRequestBar/VoteRequestBar'
+import { MessageTemplate } from '../../components/templates/MessageTemplate/MessageTemplate'
+import { PlayerTemplate } from '../../components/templates/PlayerTemplate/PlayerTemplate'
+import { useRoom, type RoomState } from '../../hooks/useRoom'
+import { useSeen } from '../../hooks/useSeen'
+import { clearSession } from '../../services/session'
+import { PlayerOverlay } from './PlayerOverlay'
+
+export function PlayerPage() {
+  const code = (useParams().code ?? '').toUpperCase()
+  const room = useRoom(code, 'player')
+  const navigate = useNavigate()
+
+  if (room.status === 'denied') return <Leave code={code} />
+  if (room.status === 'removed' || room.status === 'deleted')
+    return (
+      <MessageTemplate title={room.status === 'removed' ? 'Il regista ti ha tolto dalla stanza' : 'Questa stanza è stata chiusa'}>
+        <Button
+          onClick={() => {
+            clearSession(code, 'player')
+            void navigate(room.status === 'removed' ? `/s/${code}` : '/', { replace: true })
+          }}
+        >
+          Torna all’ingresso
+        </Button>
+      </MessageTemplate>
+    )
+
+  return (
+    <>
+      <ConnectionBanner offline={room.status === 'offline'} />
+      {room.view ? <Game room={room} view={room.view} /> : <MessageTemplate title="Entro nella stanza…" />}
+    </>
+  )
+}
+
+/** La sessione salvata non vale più: si torna all'ingresso della stanza. */
+function Leave({ code }: { code: string }) {
+  clearSession(code, 'player')
+  return <Navigate to={`/s/${code}`} replace />
+}
+
+type Tab = 'outcome' | 'story' | 'character' | 'clues' | 'suspects'
+
+function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView }) {
+  const { send, saveNote, clockOffset } = room
+  const concluded = view.phase === 'concluded'
+  const [tab, setTab] = useState<Tab>(concluded ? 'outcome' : 'story')
+  const [wasConcluded, setWasConcluded] = useState(concluded)
+  if (concluded !== wasConcluded) {
+    setWasConcluded(concluded)
+    setTab('outcome')
+  }
+
+  const clueIds = useMemo(() => view.clues.map((clue) => clue.id), [view.clues])
+  const voteIds = useMemo(() => view.pastVotes.map((vote) => vote.id), [view.pastVotes])
+  const clues = useSeen(`cena:indizi:${view.code}`, clueIds)
+  const votes = useSeen(`cena:voti:${view.code}`, voteIds)
+
+  const select = (next: Tab) => {
+    if (tab === 'clues' && next !== 'clues') clues.markSeen()
+    setTab(next)
+    window.scrollTo(0, 0)
+  }
+
+  const requestVote = useCallback(() => send({ type: 'vote.request' }), [send])
+  const castVote = useCallback((characterId: string) => send({ type: 'vote.cast', characterId }), [send])
+  const submitAccusation = useCallback((accusation: Accusation) => send({ type: 'accusation.submit', ...accusation }), [send])
+
+  const names = Object.fromEntries(view.characters.map((character) => [character.id, character.name]))
+  const lastVote = view.pastVotes.at(-1)
+
+  return (
+    <PlayerTemplate
+      action={
+        view.request.state !== 'unavailable' && (
+          <VoteRequestBar request={view.request} clockOffset={clockOffset} onRequest={requestVote} />
+        )
+      }
+      nav={
+        <TabBar<Tab>
+          label="Sezioni"
+          current={tab}
+          onSelect={select}
+          tabs={[
+            ...(concluded ? [{ id: 'outcome' as const, label: 'Finale' }] : []),
+            { id: 'story', label: 'Storia' },
+            { id: 'character', label: 'Personaggio' },
+            { id: 'clues', label: 'Indizi', count: tab === 'clues' ? 0 : clues.unseen.size },
+            { id: 'suspects', label: 'Sospettati' },
+          ]}
+        />
+      }
+      overlay={PlayerOverlay({
+        view,
+        clockOffset,
+        unseenVote: lastVote && votes.unseen.has(lastVote.id) ? lastVote : null,
+        onVoteSeen: votes.markSeen,
+        onVote: castVote,
+        onAccuse: submitAccusation,
+      })}
+    >
+      {tab === 'outcome' && view.outcome && <RevealPanel outcome={view.outcome} names={names} />}
+      {tab === 'story' && (
+        <>
+          <StoryFeed title={view.title} intro={view.intro} acts={view.acts} />
+          <VoteHistory votes={view.pastVotes} />
+        </>
+      )}
+      {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} />}
+      {tab === 'clues' && <ClueList clues={view.clues} newIds={clues.unseen} />}
+      {tab === 'suspects' && room.notes && (
+        <SuspectNotebook characters={view.characters} notes={room.notes} onNote={saveNote} />
+      )}
+    </PlayerTemplate>
+  )
+}

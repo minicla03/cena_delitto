@@ -1,0 +1,72 @@
+import type { VoteResult } from '../../../shared/protocol'
+import type { Accusation } from '../../../shared/story'
+import type { PlayerView } from '../../../shared/views'
+import { AccusationOverlay } from '../../components/organisms/AccusationOverlay/AccusationOverlay'
+import { AwaitingReveal } from '../../components/organisms/AwaitingReveal/AwaitingReveal'
+import { DefenseOverlay } from '../../components/organisms/DefenseOverlay/DefenseOverlay'
+import { VoteOverlay } from '../../components/organisms/VoteOverlay/VoteOverlay'
+import { VoteResultOverlay } from '../../components/organisms/VoteResultOverlay/VoteResultOverlay'
+import { OverlayTemplate } from '../../components/templates/OverlayTemplate/OverlayTemplate'
+
+interface Props {
+  view: PlayerView
+  clockOffset: number
+  /** L'ultimo risultato, se non è ancora stato visto. */
+  unseenVote: VoteResult | null
+  onVoteSeen(): void
+  onVote(characterId: string): Promise<void>
+  onAccuse(accusation: Accusation): Promise<void>
+}
+
+/**
+ * Sceglie cosa copre lo schermo. È una funzione e non un componente, perché chi la usa
+ * deve sapere se non c'è nulla. Il risultato di un voto precede la difesa, finché il
+ * tempo della difesa non parte.
+ */
+export function PlayerOverlay({ view, clockOffset, unseenVote, onVoteSeen, onVote, onAccuse }: Props) {
+  const { activity, characters } = view
+  const myCharacterId = view.me.sheet?.id ?? null
+
+  if (activity?.kind === 'vote')
+    return (
+      <OverlayTemplate key="vote" label="Votazione" tone="wax">
+        <VoteOverlay {...{ activity, characters, myCharacterId, clockOffset, onVote }} />
+      </OverlayTemplate>
+    )
+
+  if (activity?.kind === 'accusation')
+    return (
+      <OverlayTemplate key="accusation" label="Accusa finale" tone="wax">
+        <AccusationOverlay {...{ activity, characters, myCharacterId, clockOffset }} onSubmit={onAccuse} />
+      </OverlayTemplate>
+    )
+
+  if (activity?.kind === 'awaitingReveal')
+    return (
+      <OverlayTemplate key="awaiting" label="In attesa della soluzione" tone="night">
+        <AwaitingReveal />
+      </OverlayTemplate>
+    )
+
+  if (unseenVote && (activity?.kind !== 'defense' || activity.endsAt === null))
+    return (
+      <OverlayTemplate key="result" label="Risultato della votazione" tone="wax">
+        <VoteResultOverlay result={unseenVote} onClose={onVoteSeen} />
+      </OverlayTemplate>
+    )
+
+  if (activity?.kind === 'defense')
+    return (
+      <OverlayTemplate key="defense" label="Difesa" tone="wax">
+        <DefenseOverlay
+          characterName={characters.find((character) => character.id === activity.characterId)?.name || 'Senza nome'}
+          mine={activity.characterId === myCharacterId}
+          endsAt={activity.endsAt}
+          duration={activity.duration}
+          clockOffset={clockOffset}
+        />
+      </OverlayTemplate>
+    )
+
+  return null
+}
