@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["vitest/globals", "@cloudflare/vitest-plugin/types"]
+  },
+  "include": ["src/server", "src/domain", "src/shared"]
+}
