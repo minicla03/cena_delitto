@@ -7,7 +7,7 @@
 
 .large {
   font-size: var(--title-large);
-  line-height: 1.05;
+  line-height: var(--leading-large, 1.05);
 }
 
 .medium {
@@ -17,7 +17,7 @@
 
 .small {
   font-size: var(--title-small);
-  line-height: 1.15;
+  line-height: var(--leading-small, 1.15);
 }
 
 .onPaper {

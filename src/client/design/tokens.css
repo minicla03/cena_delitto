@@ -38,6 +38,9 @@
   --space-4: 1.75rem;
   --space-5: 2.75rem;
 
+  /* Distanza tra le righe del taccuino: ogni cosa scritta sopra ne occupa un numero intero. */
+  --ruled: 1.875rem;
+
   --radius: 6px;
   --touch: 44px;
   --touch-large: 56px;

@@ -4,6 +4,7 @@ import { LIMITS } from '../../../../shared/story'
 import type { PublicCharacter } from '../../../../shared/views'
 import { useDraft } from '../../../hooks/useDraft'
 import { Heading } from '../../atoms/Heading/Heading'
+import { NotebookSheet } from '../../atoms/NotebookSheet/NotebookSheet'
 import { Prose } from '../../atoms/Prose/Prose'
 import { TextArea } from '../../atoms/TextArea/TextArea'
 import { SegmentedPicker } from '../../molecules/SegmentedPicker/SegmentedPicker'
@@ -20,9 +21,11 @@ interface Props {
 
 export function SuspectNotebook({ characters, myCharacterId, notes, onNote }: Props) {
   return (
-    <div className={stack.stack}>
-      <Heading level={1} size="large">Taccuino</Heading>
-      <p className={stack.muted}>Lo leggi solo tu.</p>
+    <NotebookSheet>
+      <div>
+        <Heading level={1} size="large">Taccuino</Heading>
+        <p className={stack.muted}>Lo leggi solo tu.</p>
+      </div>
       <Page id={FREE_PAGE} label="Le tue ipotesi" note={notes[FREE_PAGE]} onNote={onNote} />
       {characters.map((character) => (
         <Suspect
@@ -33,7 +36,7 @@ export function SuspectNotebook({ characters, myCharacterId, notes, onNote }: Pr
           onNote={onNote}
         />
       ))}
-    </div>
+    </NotebookSheet>
   )
 }
 
@@ -48,19 +51,21 @@ function Suspect({ character, isMe, note = EMPTY_NOTE, onNote }: SuspectProps) {
   const name = character.name || 'Senza nome'
   const player = character.playerName && `interpretato da ${character.playerName}`
   return (
-    <article className={css.suspect}>
+    <article>
       <div>
         <Heading size="small">{name}</Heading>
         {(isMe || player) && <p className={stack.muted}>{isMe ? 'sei tu' : player}</p>}
       </div>
       {character.publicInfo && <Prose>{character.publicInfo}</Prose>}
       {character.accusable && !isMe && (
-        <SegmentedPicker
-          label={`Per te ${name} è`}
-          options={MARK_OPTIONS}
-          value={note.mark}
-          onChange={(mark) => onNote(character.id, { mark })}
-        />
+        <div className={css.marks}>
+          <SegmentedPicker
+            label={`Per te ${name} è`}
+            options={MARK_OPTIONS}
+            value={note.mark}
+            onChange={(mark) => onNote(character.id, { mark })}
+          />
+        </div>
       )}
       <Page id={character.id} label={`I tuoi appunti su ${name}`} note={note} onNote={onNote} />
     </article>
@@ -77,5 +82,15 @@ interface PageProps {
 function Page({ id, label, note = EMPTY_NOTE, onNote }: PageProps) {
   const save = useCallback(async (text: string) => onNote(id, { text }), [id, onNote])
   const draft = useDraft(note.text, save)
-  return <TextArea label={label} value={draft.value} onChange={draft.change} onBlur={draft.flush} maxLength={LIMITS.note} />
+  return (
+    <TextArea
+      ruled
+      label={label}
+      value={draft.value}
+      onChange={draft.change}
+      onBlur={draft.flush}
+      maxLength={LIMITS.note}
+      placeholder="Scrivi qui…"
+    />
+  )
 }

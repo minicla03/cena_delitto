@@ -1,6 +1,6 @@
-.suspect {
+/* Due righe intere del foglio. */
+.marks {
   display: grid;
-  gap: var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--night-line);
+  align-content: center;
+  min-height: calc(2 * var(--ruled));
 }

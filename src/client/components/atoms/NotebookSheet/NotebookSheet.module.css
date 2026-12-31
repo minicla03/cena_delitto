@@ -1,0 +1,43 @@
+.sheet {
+  /* I componenti appoggiati sul foglio usano gli stessi nomi, con i colori dell'inchiostro. */
+  --field: var(--ivory-light);
+  --field-line: var(--umber);
+  --mist: var(--umber);
+  --flame: var(--umber);
+  --leading-large: calc(2 * var(--ruled));
+  --leading-small: var(--ruled);
+  --margin-line: 1.375rem;
+
+  position: relative;
+  display: grid;
+  gap: var(--ruled);
+  /* Quasi a tutto schermo sui telefoni: il margine del foglio toglie già spazio alla scrittura. */
+  margin-inline: -0.75rem;
+  padding: calc(2 * var(--ruled)) 0.875rem var(--ruled) calc(var(--margin-line) + 0.75rem);
+  border-radius: 3px 3px 6px 6px;
+  /* Dall'alto: intestazione senza righe, margine, righe, carta. */
+  background:
+    linear-gradient(var(--ivory-light), var(--ivory-light)) 0 0 / 100% calc(4 * var(--ruled) - 1rem) no-repeat,
+    linear-gradient(var(--brass), var(--brass)) var(--margin-line) 0 / 1.5px 100% no-repeat,
+    linear-gradient(transparent calc(100% - 1px), var(--paper-line) 0) 0 -0.3125rem / 100% var(--ruled),
+    linear-gradient(176deg, var(--ivory-light), var(--ivory-shade));
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
+  color: var(--ink);
+  color-scheme: light;
+  line-height: var(--ruled);
+}
+
+.sheet textarea {
+  color: var(--ink);
+}
+
+/* La spirale: un foro e un anello d'ottone, ripetuti lungo il bordo. */
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: -0.625rem 0.5rem auto;
+  height: 2rem;
+  background:
+    radial-gradient(ellipse 2px 0.75rem at 50% 45%, var(--brass) 92%, transparent) 0 0 / 1.5rem 100% space no-repeat,
+    radial-gradient(circle at 50% 72%, var(--night) 0.3125rem, transparent calc(0.3125rem + 1px)) 0 0 / 1.5rem 100% space no-repeat;
+}

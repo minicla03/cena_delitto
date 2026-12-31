@@ -28,6 +28,27 @@
   field-sizing: content;
 }
 
+.ruled {
+  gap: 0;
+}
+
+/* Si scrive direttamente sulle righe del foglio: vedi `NotebookSheet`. */
+.ruled textarea {
+  min-height: calc(3 * var(--ruled));
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  line-height: var(--ruled);
+  resize: none;
+}
+
+.ruled textarea::placeholder {
+  color: var(--umber);
+  opacity: 1;
+}
+
 .field input[aria-invalid] {
   border-color: var(--flame);
 }

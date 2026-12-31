@@ -21,6 +21,8 @@ describe('contrasto dei colori', () => {
     ['brass', 'night-raised'],
     ['ink', 'ivory'],
     ['umber', 'ivory'],
+    ['ink', 'ivory-shade'],
+    ['umber', 'ivory-shade'],
     ['ink', 'brass'],
     ['ivory', 'wax'],
     ['ivory', 'wax-deep'],
