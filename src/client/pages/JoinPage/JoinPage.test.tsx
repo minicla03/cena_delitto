@@ -13,6 +13,7 @@ function open() {
       <Routes>
         <Route path="/s/:code" element={<JoinPage />} />
         <Route path="/s/:code/gioco" element={<p>gioco</p>} />
+        <Route path="/s/:code/regia" element={<p>regia</p>} />
       </Routes>
     </MemoryRouter>,
   )
@@ -30,6 +31,13 @@ describe('JoinPage', () => {
     fetchMock.mockImplementation(() => reply(200, { code: 'ABC234', title: '' }))
     open()
     expect(screen.getByText('gioco')).toBeInTheDocument()
+  })
+
+  it('l’organizzatore può tornare alla regia', async () => {
+    fetchMock.mockImplementation(() => reply(200, { code: 'ABC234', title: '' }))
+    open()
+    await userEvent.click(await screen.findByRole('button', { name: 'Sono l’organizzatore' }))
+    expect(screen.getByText('regia')).toBeInTheDocument()
   })
 
   it('una stanza inesistente lo dice chiaramente', async () => {

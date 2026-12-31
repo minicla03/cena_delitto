@@ -1,6 +1,24 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { openRoom, section, SECRETS, SOLUTION, writeStory } from './table'
+import { openPage, openRoom, PASSWORD, section, SECRETS, SOLUTION, writeStory } from './table'
+
+test('chi organizza esce e ritrova la storia, qui e da un altro dispositivo', async ({ browser }) => {
+  const { admin, code } = await openRoom(browser)
+  await admin.getByLabel('Titolo della serata').fill('Delitto a Villa Corvina')
+  await expect(admin.getByRole('main').getByRole('status')).toHaveText('Salvato')
+  await admin.goto('/')
+  await admin.getByRole('button', { name: /Delitto a Villa Corvina/ }).click()
+  await expect(admin.getByLabel('Titolo della serata')).toHaveValue('Delitto a Villa Corvina')
+
+  const other = await openPage(await browser.newContext())
+  await other.goto('/')
+  await expect(other.getByRole('heading', { name: 'Le tue stanze' })).toHaveCount(0)
+  await other.goto(`/s/${code}`)
+  await other.getByRole('button', { name: 'Sono l’organizzatore' }).click()
+  await other.getByLabel('Password organizzatore').fill(PASSWORD)
+  await other.getByRole('button', { name: 'Entra come regista' }).click()
+  await expect(other.getByLabel('Titolo della serata')).toHaveValue('Delitto a Villa Corvina')
+})
 
 test('la storia si scarica da una stanza e si carica in un’altra', async ({ browser }) => {
   const { admin } = await openRoom(browser)

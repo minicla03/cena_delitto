@@ -18,7 +18,7 @@ In fondo alla sezione Storia puoi scaricare una copia della storia e caricarla i
 
 La schermata iniziale aspetta un tocco perché i browser permettono l'audio solo dopo: quel tocco abilita anche i suoni della serata. I suoni si spengono in fondo alla sezione Storia per i giocatori, nella sezione Stanza per te.
 
-Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu rientri nella regia da qualunque dispositivo con la password.
+Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu riapri le tue stanze dalla pagina iniziale, sul dispositivo con cui le hai create; da un altro scrivi il codice della stanza, scegli "Sono l'organizzatore" e metti la password. Segnati il codice: serve per ritrovare la stanza.
 
 ## Avvio in locale
 

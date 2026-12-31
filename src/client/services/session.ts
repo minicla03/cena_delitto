@@ -29,3 +29,16 @@ export function clearSession(code: string, role: Role): void {
     // Senza archivio non c'è nulla da togliere.
   }
 }
+
+/** I codici delle stanze di cui questo dispositivo ha la regia. */
+export function adminRooms(): string[] {
+  const prefix = key('', 'admin')
+  let saved: string[] = []
+  try {
+    saved = Object.keys(localStorage)
+  } catch {
+    // Senza archivio restano quelle aperte in questa visita.
+  }
+  const keys = new Set([...saved, ...fallback.keys()].filter((name) => name.startsWith(prefix)))
+  return [...keys].map((name) => name.slice(prefix.length)).sort()
+}

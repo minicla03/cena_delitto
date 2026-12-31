@@ -63,9 +63,12 @@ export function JoinPage() {
       title={title}
       lead={`Stanza ${code}`}
       footer={
-        <Button look="link" onClick={() => setRejoining(!rejoining)}>
-          {rejoining ? 'È la prima volta che entro' : 'Sono già entrato, ho un codice'}
-        </Button>
+        <>
+          <Button look="link" onClick={() => setRejoining(!rejoining)}>
+            {rejoining ? 'È la prima volta che entro' : 'Sono già entrato, ho un codice'}
+          </Button>
+          <Button look="link" onClick={() => void navigate(`/s/${code}/regia`)}>Sono l’organizzatore</Button>
+        </>
       }
     >
       {rejoining ? <RejoinForm onRejoin={rejoin} /> : <JoinForm onJoin={join} />}
