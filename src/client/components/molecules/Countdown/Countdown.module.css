@@ -1,0 +1,11 @@
+.countdown {
+  display: grid;
+  flex: none;
+  justify-items: center;
+}
+
+.digits {
+  font-family: var(--font-title);
+  font-size: 2.875rem;
+  line-height: 1;
+}

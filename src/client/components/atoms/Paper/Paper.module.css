@@ -1,0 +1,15 @@
+.paper {
+  padding: var(--space-3);
+  border-radius: 3px;
+  background: linear-gradient(176deg, var(--ivory-light), var(--ivory-shade));
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.55);
+  color: var(--ink);
+}
+
+.left {
+  transform: rotate(-0.7deg);
+}
+
+.right {
+  transform: rotate(0.5deg);
+}

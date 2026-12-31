@@ -1,0 +1,25 @@
+.heading {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  text-wrap: balance;
+}
+
+.large {
+  font-size: var(--title-large);
+  line-height: 1.05;
+}
+
+.medium {
+  font-size: var(--title);
+  line-height: 1.1;
+}
+
+.small {
+  font-size: var(--title-small);
+  line-height: 1.15;
+}
+
+.onPaper {
+  color: var(--umber);
+}

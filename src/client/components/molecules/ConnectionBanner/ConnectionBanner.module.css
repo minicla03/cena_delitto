@@ -1,0 +1,11 @@
+.banner {
+  position: fixed;
+  z-index: 30;
+  inset: 0 0 auto;
+  padding: calc(var(--space-1) + env(safe-area-inset-top)) var(--space-3) var(--space-1);
+  background: var(--brass);
+  color: var(--ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-align: center;
+}

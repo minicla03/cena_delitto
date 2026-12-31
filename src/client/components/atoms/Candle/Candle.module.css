@@ -1,0 +1,19 @@
+.candle {
+  display: block;
+  width: 90px;
+  height: 120px;
+}
+
+.flame {
+  transform-origin: 45px 45px;
+  animation: flicker 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flicker {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(0.93, 1.05) rotate(1.5deg);
+  }
+}

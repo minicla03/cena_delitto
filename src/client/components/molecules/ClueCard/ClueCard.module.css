@@ -1,0 +1,5 @@
+.tag {
+  color: var(--umber);
+  font-size: var(--text-small);
+  font-weight: 700;
+}

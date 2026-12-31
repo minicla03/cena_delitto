@@ -1,0 +1,9 @@
+.status {
+  color: var(--mist);
+  font-size: var(--text-small);
+}
+
+.error {
+  color: var(--flame);
+  font-weight: 700;
+}
