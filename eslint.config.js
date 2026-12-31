@@ -15,7 +15,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strict,
   reactHooks.configs.flat['recommended-latest'],
-  { rules: { '@typescript-eslint/no-non-null-assertion': 'error' } },
+  { rules: { '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_', argsIgnorePattern: '^_' }] } },
   { files: ['**/*.test.{ts,tsx}', '**/test-support.ts*', 'e2e/**'], rules: { '@typescript-eslint/no-non-null-assertion': 'off' } },
 
   // Livelli dell'applicazione
