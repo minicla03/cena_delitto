@@ -38,13 +38,14 @@ export function SecretSheet({ playerName, sheet }: Props) {
       <div className={stack.stack}>
         <Heading level={1} size="large">Il tuo personaggio</Heading>
         <p className={stack.muted}>Aprilo lontano da sguardi curiosi.</p>
-        <div className={css.envelope}>
+        {/* Si apre anche toccando la busta; per tastiera e lettori di schermo c'è il pulsante. */}
+        <div className={css.envelope} onClick={() => setOpen(true)}>
           <svg className={css.folds} viewBox="0 0 342 400" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0 0l171 205L342 0z" fill="#e2d4b4" />
             <path d="M0 0l171 205L342 0" fill="none" stroke="var(--paper-line)" strokeWidth="1.5" />
             <path d="M0 400l130-245M342 400L212 155" stroke="#cfc09c" strokeWidth="1.5" />
           </svg>
-          <div className={css.seal}><WaxSeal /></div>
+          <div className={css.seal}><WaxSeal size={120} /></div>
           <div className={css.address}>
             <p className={css.name}>{sheet.name || 'Senza nome'}</p>
             <p>per {playerName}, strettamente personale</p>

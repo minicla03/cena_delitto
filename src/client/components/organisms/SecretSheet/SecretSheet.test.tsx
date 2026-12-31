@@ -39,6 +39,12 @@ describe('SecretSheet', () => {
     expect(screen.queryByText(/camino/)).not.toBeInTheDocument()
   })
 
+  it('si apre anche toccando la busta', async () => {
+    render(<SecretSheet playerName="Anna" sheet={sheet} />)
+    await userEvent.click(screen.getByText('Contessa Livia'))
+    expect(screen.getByText(/camino/)).toBeInTheDocument()
+  })
+
   it('non mostra sezioni vuote', async () => {
     render(<SecretSheet playerName="Anna" sheet={{ ...sheet, costume: '' }} />)
     await userEvent.click(screen.getByRole('button', { name: 'Rompi il sigillo' }))

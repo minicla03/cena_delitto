@@ -3,6 +3,11 @@
   gap: var(--space-3);
 }
 
+.sections {
+  display: grid;
+  gap: var(--space-5);
+}
+
 .tight {
   display: grid;
   gap: var(--space-1);

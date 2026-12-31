@@ -1,0 +1,67 @@
+# Cena con delitto
+
+Web app per giocare una cena con delitto. Chi organizza prepara la storia e dirige la serata; gli invitati entrano dal telefono con un codice o un QR, senza installare nulla.
+
+## Guida per chi organizza
+
+1. **Crea la stanza.** Dalla pagina iniziale scegli di creare una stanza e scrivi la password organizzatore.
+2. **Inserisci la storia** nella sezione Storia: introduzione, personaggi con i loro segreti, atti, indizi e soluzione. Si salva da sola. Un indizio può essere per tutti o solo per alcuni personaggi.
+3. **Invita** dalla sezione Stanza: mostra il QR, oppure condividi il link.
+4. **Assegna i personaggi** dalla sezione Giocatori, man mano che gli amici entrano.
+5. **Dirigi** dalla sezione Regia: distribuisci le buste, inizia la serata, passa da un atto all'altro e sblocca gli indizi.
+6. **Votazioni.** Un giocatore può chiederne una in qualunque momento e tu decidi se avviarla. Il più votato si difende a tempo, poi il gioco continua: nessuno viene eliminato.
+7. **Finale.** Avvia l'accusa finale, aspetta le risposte e rivela la soluzione a tutti.
+
+Chi cambia telefono rientra col proprio codice di 6 cifre, visibile anche a te nella sezione Giocatori. Tu rientri nella regia da qualunque dispositivo con la password.
+
+## Avvio in locale
+
+Serve Node 22.19 o successivo.
+
+```bash
+npm install
+cp .dev.vars.example .dev.vars   # contiene la password organizzatore per le prove
+npm run dev:server               # server, in un terminale
+npm run dev                      # interfaccia, in un altro terminale
+```
+
+`npm run preview` costruisce l'app e la serve come in produzione, su un solo indirizzo.
+
+## Controlli
+
+| Comando | Cosa prova |
+|---|---|
+| `npm run typecheck`, `npm run lint` | tipi, stile e regole degli strati |
+| `npm run test:domain` | regole del gioco |
+| `npm run test:worker` | server, stanze e collegamenti in diretta |
+| `npm run test:client` | interfaccia |
+| `npm run build`, poi `npm run e2e` | una serata intera con browser veri, iPhone simulato compreso |
+
+La prima volta, per l'ultimo servono i browser di prova: `npx playwright install chromium webkit`.
+
+## Struttura
+
+| Cartella | Responsabilità | Può importare |
+|---|---|---|
+| `src/shared` | tipi della storia, viste, messaggi | niente |
+| `src/domain` | regole del gioco: funzioni pure, senza rete né orologio | `shared` |
+| `src/server` | HTTP, WebSocket, archivio, credenziali | `domain`, `shared` |
+| `src/client` | interfaccia React | `shared` |
+
+L'interfaccia segue l'atomic design: `atoms`, `molecules`, `organisms`, `templates` in `src/client/components`, più `src/client/pages`. Ogni livello importa solo dai precedenti, ed ESLint segnala chi non lo fa.
+
+Ogni stanza è un Durable Object di Cloudflare con il proprio archivio. Il server manda a ogni persona soltanto ciò che può sapere: segreti altrui, indizi non sbloccati e soluzione non arrivano mai al telefono di un giocatore prima del momento giusto.
+
+Progetto e piano di lavoro sono in `docs/superpowers`.
+
+## Pubblicazione
+
+Serve un account Cloudflare gratuito.
+
+```bash
+npx wrangler login
+npm run deploy
+npx wrangler secret put ORGANIZER_PASSWORD
+```
+
+Finché la password non è impostata, nessuno può creare stanze. Usane una lunga: chi la conosce può entrare nella regia di ogni stanza.

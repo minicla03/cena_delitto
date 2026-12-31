@@ -18,6 +18,7 @@ import { useRoom, type RoomState } from '../../hooks/useRoom'
 import { useSeen } from '../../hooks/useSeen'
 import { clearSession } from '../../services/session'
 import { PlayerOverlay } from './PlayerOverlay'
+import css from './PlayerPage.module.css'
 
 export function PlayerPage() {
   const code = (useParams().code ?? '').toUpperCase()
@@ -115,10 +116,10 @@ function Game({ room, view }: { room: RoomState<PlayerView>; view: PlayerView })
     >
       {tab === 'outcome' && view.outcome && <RevealPanel outcome={view.outcome} names={names} />}
       {tab === 'story' && (
-        <>
+        <div className={css.sections}>
           <StoryFeed title={view.title} intro={view.intro} acts={view.acts} />
           <VoteHistory votes={view.pastVotes} />
-        </>
+        </div>
       )}
       {tab === 'character' && <SecretSheet playerName={view.me.name} sheet={view.me.sheet} />}
       {tab === 'clues' && <ClueList clues={view.clues} newIds={clues.unseen} />}
